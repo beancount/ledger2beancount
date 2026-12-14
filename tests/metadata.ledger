@@ -367,3 +367,11 @@ apply tag foo: default
     Equity:Opening-Balance
 
 end apply tag
+
+2026-12-15 * Preserve annotations on an ignored posting
+    Expenses:Food                      10.00 EUR
+    (Expenses:Virtual)                  2.00 EUR  ; inline text
+        ; :manual:bonus:
+        ; Invoice: 1234
+        ; score:: 42.0
+    Assets:Cash

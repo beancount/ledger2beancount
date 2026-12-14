@@ -397,3 +397,11 @@
   Assets:Test                        10.00 EUR
   Equity:Opening-Balance
 
+
+2026-12-15 * "Preserve annotations on an ignored posting"
+  Expenses:Food                      10.00 EUR
+    ; inline text
+    ; :manual:bonus:
+    ; Invoice: 1234
+    ; score:: 42.0
+  Assets:Cash

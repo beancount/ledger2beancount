@@ -684,7 +684,8 @@ violate the accounting equation and can't be converted to beancount.
 The latter can be converted by making them into "real" accounts.
 ledger2beancount will do this if the `convert_virtual` option is set to
 `true`.  By default, ledger2beancount will simply skip all virtual
-postings.
+postings.  Comments, tags and metadata on skipped postings are kept
+as comments in their original ledger syntax.
 
 If you set `convert_virtual` to `true`, be aware that all account names
 have to start with one of five assets classes (`Assets`, etc).  This is

@@ -2034,17 +2034,13 @@ sub process_txn($$@) {
     my @assertions;
     foreach my $i (@txn_parsed) {
 	if ($i->[TYPE] == COMMENT) {
-	    my ($comment, $metadata) = parse_comment $i;
-	    # If there's a virtual posting that is ignored, we have to
-	    # discard the metadata associated with the posting on
-	    # following lines (if there's any).  But there might be
-	    # comments worth preserving.  So just preserve all ledger
-	    # comments (i.e. comments and metadata) as is.
+	    # Preserve the original text.  Parsing tags here would attach
+	    # them to an unrelated posting or lose their Ledger syntax.
 	    if ($skipped_posting) {
 		print_warning_once "Comment or metadata on virtual posting preserved as comment";
-		push @txn_out, create_comment $i->[DEPTH], ( " " . pp_metadata $_->[KEY], $_->[VALUE]), $header foreach @{$metadata};
-		push @txn_out, $comment if $comment;
+		push @txn_out, $i;
 	    } else {
+		my ($comment, $metadata) = parse_comment $i;
 		push @{$metadata}, $comment if $comment;
 		foreach (@{$metadata}) {
 		    if ($in_postings) {
@@ -2069,17 +2065,22 @@ sub process_txn($$@) {
 		# Ignore virtual postings with parentheses
 		print_warning_once "Virtual posting in parentheses ignored";
 		$skipped_posting = 1;
-		next;
 	    } elsif ($i->[ACCOUNT] =~ /^\[(.*)\]/) {
 		if ($config->{convert_virtual}) {
 		    $i->[ACCOUNT] = $1; # Make account real
 		} else {
 		    print_warning_once "Virtual posting in bracket ignored (see convert_virtual option)";
 		    $skipped_posting = 1;
-		    next;
 		}
 	    } elsif ($i->[ACCOUNT] =~ /^<(.*)>/) {
 		    $i->[ACCOUNT] = $1;
+	    }
+	    if ($skipped_posting) {
+		if ($i->[COMMENT]) {
+		    print_warning_once "Comment or metadata on virtual posting preserved as comment";
+		    push @txn_out, $i->[COMMENT];
+		}
+		next;
 	    }
 	    $i->[ACCOUNT] = apply_account $i->[ACCOUNT], $header->[NARRATION];
 	    $i->[ADJUST_WHITESPACE] -= length $i->[ACCOUNT];
