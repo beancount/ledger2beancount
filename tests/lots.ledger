@@ -512,3 +512,11 @@ commodity XXXx
     Assets:Test       100 FOO [2026-10-20] (Note) {$43.44}
     Equity:Opening-Balance
 
+2026-12-15 * Small implicit exchange rate
+    Assets:A                 1000000 VND
+    Assets:B                  -38.40 USD
+
+2026-12-15 * Large implicit exchange rate
+    Assets:A      0.0000000000000001 BAR
+    Assets:B                  -40.00 USD
+

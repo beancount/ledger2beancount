@@ -17,6 +17,7 @@
 * Accept bare symbols in `commodity` directives
 * Accept bare commodity symbols in `P` directives
 * Fix implicit conversion with option `decimal_comma`
+* Print small and large implicit exchange rates without exponents
 * Allow apostrophe as digit group separator
 * Ensure assertions have commodity with option `default_commodity`
 * Use `default_commodity` for prices and costs without a commodity

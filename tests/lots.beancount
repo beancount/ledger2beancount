@@ -49,11 +49,13 @@ option "inferred_tolerance_default" "GBP:0.004"
 
 1970-01-01 commodity AAPL
 1970-01-01 commodity ACLUB
+1970-01-01 commodity BAR
 1970-01-01 commodity BRL
 1970-01-01 commodity FOO
 1970-01-01 commodity GB00BPN5P782
 1970-01-01 commodity LECLUB
 1970-01-01 commodity MADEUP
+1970-01-01 commodity VND
 
 2018-03-17 * "Opening balance"
   Assets:Test              100.00 EUR {{90.00 GBP}}
@@ -558,4 +560,12 @@ option "inferred_tolerance_default" "GBP:0.004"
 2026-10-20 txn "Elements in lots can have any order"
   Assets:Test       100 FOO {43.44 USD, 2026-10-20, "Note"}
   Equity:Opening-Balance
+
+2026-12-15 * "Small implicit exchange rate"
+  Assets:A                 1000000 VND @ 0.0000384 USD
+  Assets:B                  -38.40 USD
+
+2026-12-15 * "Large implicit exchange rate"
+  Assets:A      0.0000000000000001 BAR @ 400000000000000000 USD
+  Assets:B                  -40.00 USD
 

@@ -2236,6 +2236,11 @@ sub process_txn($$@) {
 	# implicit conversion since it balances.
 	if ($price == 0 && $total_by_commodity{$other_commodity} != 0 && $total_by_commodity{$commodity} != 0) {
 	    my $rate = abs($total_by_commodity{$other_commodity} / $total_by_commodity{$commodity});
+	    # Beancount doesn't accept scientific notation in a price.
+	    if ($rate =~ /e/i) {
+		require Math::BigFloat;
+		$rate = Math::BigFloat->new("$rate")->bstr;
+	    }
 	    # We look for a posting that contains the commodity and add the rate
 	    foreach my $i (@txn_out) {
 		next if $i->[TYPE] != POSTING;
