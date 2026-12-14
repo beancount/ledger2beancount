@@ -2149,17 +2149,13 @@ sub process_txn($$@) {
 		$i->[ASSERTION]->[AMOUNT]->[CURRENCY] //= get_default_commodity;
 		push @assertions, $i->[ASSERTION];
 		if ($total_postings == 2 && $postings_with_amount == 0) {
-		    # We have two postings, i.e. two accounts; remove the current
-		    # account from the list of accounts to find out which account
-		    # we have to pad against.
-		    my @accounts = map { apply_account $_->[ACCOUNT], $header->[NARRATION] } @postings;
-		    @accounts = grep { $_ ne $i->[ACCOUNT] } @accounts;
-		    # @accounts shouldn't be empty; if it's empty, it means
-		    # both postings had the same account.  While such a
-		    # transaction is valid in ledger, it doesn't actually
-		    # make sense...
-		    if (@accounts) {
-			print_line 0, sprintf "%s pad %s %s", $header->[DATE], $i->[ACCOUNT], $accounts[0];
+		    # The first posting is already mapped.  Only the second
+		    # posting needs mapping if we haven't reached it yet.
+		    my $other = $i == $postings[0]
+			? apply_account($postings[1]->[ACCOUNT], $header->[NARRATION])
+			: $postings[0]->[ACCOUNT];
+		    if ($other ne $i->[ACCOUNT]) {
+			print_line 0, "$header->[DATE] pad $i->[ACCOUNT] $other";
 		    } else {
 			print_warning_once "Balance assignment with same account `$i->[ACCOUNT]` found";
 		    }

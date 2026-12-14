@@ -115,3 +115,15 @@ bucket Income:Test
 2022-12-17
     Assets:Test7                        0.00 EUR = 20.00 EUR
 
+apply account Assets
+
+2026-12-15 * Assignment on the first posting
+    Bank                                = 100 EUR
+    Savings
+
+2021-12-15 * Assignment on the second posting
+    Savings
+    Bank                                = 150 EUR
+
+end apply account
+

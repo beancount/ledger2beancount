@@ -24,7 +24,9 @@
 1970-01-01 commodity EUR
 1970-01-01 commodity USD
 
+1970-01-01 open Assets:Bank
 1970-01-01 open Assets:Cash
+1970-01-01 open Assets:Savings
 1970-01-01 open Assets:Test10
 1970-01-01 open Assets:Test11
 1970-01-01 open Assets:Wallet
@@ -164,4 +166,12 @@
 2020-06-23 balance Assets:Test10  0.25+ 0.75 GBP
 
 2022-12-18 balance Assets:Test7  20.00 EUR
+
+
+2026-12-15 pad Assets:Bank Assets:Savings
+2026-12-16 balance Assets:Bank  100 EUR
+
+2021-12-15 pad Assets:Bank Assets:Savings
+2021-12-16 balance Assets:Bank  150 EUR
+
 

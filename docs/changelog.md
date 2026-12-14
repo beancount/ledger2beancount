@@ -12,6 +12,7 @@
 * Avoid infinite loop for unterminated ledger blocks
 * Handle `include` directives with quotes
 * Ensure `apply account` is applied to `account` directives
+* Apply account prefixes only once to both sides of a balance assignment
 * Honour typed metadata on `account` and `commodity` directives
 * Accept bare symbols in `commodity` directives
 * Accept bare commodity symbols in `P` directives
