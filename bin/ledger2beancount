@@ -1533,7 +1533,7 @@ sub get_value_expr($) {
 
     # Apply ledger define statements
     foreach my $key (keys %ledger_define) {
-	if ($math =~ s/\b$key\b/$ledger_define{$key}/) {
+	if ($math =~ s/\b\Q$key\E\b/$ledger_define{$key}/g) {
 	    print_warning_once "Directive `define` not supported by beancount: replacing $key with $ledger_define{$key}";
 	}
     }

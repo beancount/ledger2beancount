@@ -261,6 +261,10 @@ def thousand=$1000
     Assets:Test  (thousand + hundred*4 + twenty)
     Equity:Opening-Balance
 
+2020-06-27 Using the same definition twice
+    Assets:Test              (hundred + hundred)
+    Equity:Opening-Balance              -200 USD
+
 apply tag foo!bar
 
 2022-12-16 * Tag not valid in beancount

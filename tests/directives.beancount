@@ -272,6 +272,10 @@ poptag #foo
   Assets:Test             1000 +100*4 +20 USD
   Equity:Opening-Balance
 
+2020-06-27 txn "Using the same definition twice"
+  Assets:Test                    100 +100 USD
+  Equity:Opening-Balance              -200 USD
+
 pushtag #foo-bar
 
 2022-12-16 * "Tag not valid in beancount"
