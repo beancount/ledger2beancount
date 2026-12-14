@@ -22,7 +22,7 @@ cpanm --installdeps .
 If you use Debian, you can install the dependencies with this command:
 
 ```shell
-sudo apt install libdate-calc-perl libdatetime-format-strptime-perl \
+sudo apt install libdatetime-format-strptime-perl \
     libenum-perl libfile-basedir-perl libgetopt-long-descriptive-perl \
     liblist-moreutils-perl libregexp-common-perl \
     libstring-interpolate-perl libyaml-libyaml-perl
