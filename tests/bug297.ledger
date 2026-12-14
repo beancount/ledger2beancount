@@ -1,0 +1,5 @@
+; python directive at end of file
+python
+    x = 1
+
+    y = 2

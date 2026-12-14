@@ -23,6 +23,7 @@
 * Interpret amounts with leading zeros as decimal in calculations
 * Preserve a literal `0` in narrations and hledger metadata
 * Escape quotes and backslashes in lot notes
+* Handle Python blocks and tag directives at the end of a file
 * Handle CRLF line endings
 * Improve test suite compatibility with upcoming ledger 3.5
 * Drop requirement on `Date::Calc`
