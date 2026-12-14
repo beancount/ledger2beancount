@@ -297,6 +297,14 @@ commodity XXXx
     Assets:A                     10 EUR
     Assets:B                 -11.42 USD ; foo: bar
 
+2019-01-29 * Implicit conversion with a leading zero
+    Assets:A                    010 EUR
+    Assets:B                 -20.00 USD
+
+2019-01-29 * Leading zeros in inline maths
+    Assets:A          (008 EUR + 0.005 EUR)
+    Assets:B                -16.010 USD
+
 2019-04-28 * Don't parse the value: 30 DM as implicit conversion
     Expenses:Food             20.00 USD
     ; VALUE:: 30 DM

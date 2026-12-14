@@ -1018,6 +1018,9 @@ sub number2int($) {
     my ($number) = @_;
 
     $number =~ s/,//g;
+    # Perl interprets integer literals such as 010 as octal in eval.
+    # Strip leading zeros on each operand, never after a decimal point.
+    $number =~ s/(?<![\d.])0+(?=\d)//g;
     $number = eval $number; # This is safe get_amount() parsed the number
 }
 
