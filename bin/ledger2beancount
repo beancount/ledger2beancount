@@ -701,7 +701,7 @@ sub pp_lot($) {
     my @info;
     push @info, pp_amount $lot->[AMOUNT] if defined $lot->[AMOUNT];
     push @info, $lot->[DATE] if defined $lot->[DATE];
-    push @info, '"' . $lot->[NOTE] . '"' if defined $lot->[NOTE];
+    push @info, mk_beancount_string $lot->[NOTE] if defined $lot->[NOTE];
     return join ", ", @info;
 }
 

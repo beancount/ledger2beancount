@@ -19,6 +19,7 @@
 * Ensure assertions have commodity with option `default_commodity`
 * Expand every occurrence of a defined variable in inline maths
 * Interpret amounts with leading zeros as decimal in calculations
+* Escape quotes and backslashes in lot notes
 * Handle CRLF line endings
 * Improve test suite compatibility with upcoming ledger 3.5
 * Drop requirement on `Date::Calc`
