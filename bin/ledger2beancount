@@ -408,8 +408,8 @@ sub map_tag_add_link($);
 sub map_metadata($);
 sub print_line($$);
 sub print_tags($);
-sub print_posting_tags($);
-sub print_metadata($);
+sub print_posting_tags($$);
+sub print_metadata($$$$);
 
 
 # Expand path name with the help of $ENV
@@ -947,21 +947,35 @@ sub print_txn(@) {
 
     dump_parsed_txn @txn if $DEBUG;
 
-    my $in_postings = 0;
+    # Ledger uses the last value of each key.  The transaction and
+    # each posting have separate metadata, even on the same account.
+    my @last_metadata;
+    my $posting = 0;
+    foreach my $i (@txn) {
+	$posting++ if $i->[TYPE] == POSTING;
+	next unless $i->[TYPE] == META;
+	# A default from apply tag must not replace an explicit value
+	# on the transaction header.
+	next if exists $last_metadata[$posting]{$i->[KEY]} && any { $_ == $i } @ledger_apply;
+	$last_metadata[$posting]{$i->[KEY]} = $i;
+    }
+
+    $posting = 0;
     my @cur_txn_tags;
     foreach my $i (@txn) {
 	if ($i->[TYPE] == COMMENT) {
 	    print_line $i->[DEPTH], pp_comment $i;
 	} elsif ($i->[TYPE] == POSTING) {
-	    $in_postings = 1;
-	    print_posting_tags create_tag 2, \@cur_txn_tags;
+	    print_posting_tags \@cur_txn_tags, $last_metadata[$posting] if @cur_txn_tags;
 	    @cur_txn_tags = ();
+	    $posting++;
 	    print_line $i->[DEPTH], pp_posting $i;
 	} elsif ($i->[TYPE] == META) {
-	    print_metadata $i;
+	    my $shadowed = $last_metadata[$posting]{$i->[KEY]} != $i;
+	    my $value = pp_metadata_value $i->[VALUE], $i->[TYPED];
+	    print_metadata $i->[DEPTH], $i->[KEY], $value, $shadowed;
 	} elsif ($i->[TYPE] == TAG) {
-	    # The $in_postings check is a workaround since there are no posting-level tags
-	    if ($in_postings) {
+	    if ($posting) {
 		push @cur_txn_tags, $_ foreach @{$i->[VALUE]};
 	    } else {
 		print_tags $i;
@@ -974,7 +988,7 @@ sub print_txn(@) {
 	    die "Don't know how to process transaction line with type $i->[TYPE]\n";
 	}
     }
-    print_posting_tags create_tag 2, \@cur_txn_tags;
+    print_posting_tags \@cur_txn_tags, $last_metadata[$posting] if @cur_txn_tags;
 }
 
 
@@ -1059,14 +1073,12 @@ sub is_meta_payee($) {
 }
 
 
-# Print metadata
-# Arguments:
-#  - a metadata object
-sub print_metadata($) {
-    my ($metadata) = @_;
+# Keep shadowed values visible without emitting duplicate Beancount keys.
+sub print_metadata($$$$) {
+    my ($depth, $key, $value, $shadowed) = @_;
 
-    my $value = pp_metadata_value $metadata->[VALUE], $metadata->[TYPED];
-    print_line $metadata->[DEPTH], pp_metadata $metadata->[KEY], $value;
+    my $prefix = $shadowed ? "; " : "";
+    print_line $depth, $prefix . pp_metadata $key, $value;
 }
 
 
@@ -1494,14 +1506,15 @@ sub print_tags($) {
 # allowed.  See:
 # https://groups.google.com/forum/#!topic/beancount/XPtFOnqCVws
 # Arguments:
-#  - a tag object
-sub print_posting_tags($) {
-    my ($tag) = @_;
+#  - all tags and links on this posting
+#  - explicit metadata on this posting, which takes precedence
+sub print_posting_tags($$) {
+    my ($values, $metadata) = @_;
 
-    my @tags = grep { !is_link $_ } @{$tag->[VALUE]};
-    my @links = grep { is_link $_ } @{$tag->[VALUE]};
-    print_line $tag->[DEPTH], "tags: \"" . join(', ', @tags) . "\"" if @tags;
-    print_line $tag->[DEPTH], "links: \"" . join(', ', map { substr($_, 1) } @links) . "\"" if @links;
+    my @tags = grep { !is_link $_ } @$values;
+    my @links = map { substr($_, 1) } grep { is_link $_ } @$values;
+    print_metadata 2, "tags", mk_beancount_string(join(', ', @tags)), $metadata->{tags} if @tags;
+    print_metadata 2, "links", mk_beancount_string(join(', ', @links)), $metadata->{links} if @links;
 }
 
 

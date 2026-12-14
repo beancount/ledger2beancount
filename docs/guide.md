@@ -364,6 +364,13 @@ ledger2beancount also supports
 (i.e. `key::` instead of `key:`) and doesn't quote the values accordingly,
 but you should make sure the values are valid in beancount.
 
+Beancount requires unique metadata keys on a transaction and on each
+posting.  If a key occurs more than once after mapping, ledger2beancount
+keeps the last value and comments out the earlier ones.  Each posting
+can still have its own value for that key.  Explicit metadata takes
+precedence over defaults from `apply tag` and over the `tags` and
+`links` fields generated from posting tags.
+
 
 ## Tags
 

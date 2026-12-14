@@ -361,3 +361,39 @@
   Assets:Test                        10.00 EUR
   Assets:Test                       -10.00 EUR
 
+2026-12-15 * "Repeated keys on a transaction and its postings"
+  ; foo: "first"
+  foo: "last"
+  Assets:Test                        10.00 EUR
+    ; foo: 42.0
+    ; foo: "second"
+    foo: 0
+  Assets:Test
+    foo: "independent"
+
+2026-12-15 * "Metadata keys that collide after mapping"
+  ; test-: "first"
+  test-: "last"
+  Assets:Test                        10.00 EUR
+  Equity:Opening-Balance
+
+2026-12-15 * "Explicit metadata with posting tags and links"
+  Assets:Test                        10.00 EUR
+    tags: "original"
+    links: "reference"
+    ; tags: "foo"
+    ; links: "2018-03-08-london"
+  Equity:Opening-Balance
+
+
+2026-12-15 * "Override inherited metadata"
+  ; foo: "default"
+  foo: "explicit"
+  Assets:Test                        10.00 EUR
+  Equity:Opening-Balance
+
+2026-12-15 * "Inherited metadata still applies"
+  foo: "default"
+  Assets:Test                        10.00 EUR
+  Equity:Opening-Balance
+

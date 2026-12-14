@@ -23,6 +23,7 @@
 * Expand every occurrence of a defined variable in inline maths
 * Interpret amounts with leading zeros as decimal in calculations
 * Preserve a literal `0` in narrations and hledger metadata
+* Preserve repeated transaction and posting metadata as comments
 * Escape quotes and backslashes in lot notes
 * Handle Python blocks and tag directives at the end of a file
 * Handle CRLF line endings
