@@ -2077,6 +2077,11 @@ sub process_txn($$@) {
 		}
 	    }
 
+	    # Cost and price comparisons need a currency on both amounts.
+	    foreach my $lot ($i->[COST], $i->[PRICE]) {
+		$lot->[AMOUNT]->[CURRENCY] //= get_default_commodity if defined $lot;
+	    }
+
 	    if (defined $i->[PRICE]) {
 		if (defined $i->[COST]) {
 		    # ledger requires you to specify both lot cost and lot price
@@ -2561,6 +2566,7 @@ while (@input) {
 	$out = \@output;
 	$l = sprintf "%s price %s ", pp_date($+{date}, $year), map_bare_commodity $+{commodity1};
 	my ($commodity2, $rest) = get_amount $+{commodity2};
+	$commodity2->[CURRENCY] //= get_default_commodity;
 	$l .= pp_amount $commodity2;
 	if ($rest =~ /^\s*;/) {
 	    $l .= " " . $rest;

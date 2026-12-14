@@ -17,6 +17,7 @@
 * Fix implicit conversion with option `decimal_comma`
 * Allow apostrophe as digit group separator
 * Ensure assertions have commodity with option `default_commodity`
+* Use `default_commodity` for prices and costs without a commodity
 * Expand every occurrence of a defined variable in inline maths
 * Interpret amounts with leading zeros as decimal in calculations
 * Escape quotes and backslashes in lot notes

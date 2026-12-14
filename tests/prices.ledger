@@ -20,6 +20,15 @@ P 2020-06-26 GBP 1.11 EUR;comment
 P 2020-06-26 GBP 1.11 EUR ;comment
 P 2025-04-29 16:31:50 EXV6_DE 48.5 EUR
 P 2025-04-30 "EXV6_DE" 49.5 EUR
+P 2025-05-01 EUR 1.12
+
+2025-05-01 * Price without a commodity
+    Assets:Bank                 100 EUR @ 1.12
+    Assets:Cash
+
+2025-05-02 * Cost and price without a commodity
+    Assets:Bank                 100 EUR {1.12} @ 1.12
+    Assets:Cash
 
 2018-03-21 * Virtual cost (@)
     Assets:Test                10.00 EUR (@) 0.90 GBP

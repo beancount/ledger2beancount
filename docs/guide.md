@@ -112,7 +112,8 @@ While this is allowed in ledger, it's not recommended and we suggest
 you add commodities to your ledger file.  However, ledger2beancount
 supports commodity-less amounts and will use the config variable
 `default_commodity` to set the commodity for beancount (which requires
-every amount to have a commodity).
+every amount to have a commodity).  This also applies to lot costs,
+posting prices and the quoted amount in a `P` directive.
 
 
 ## Commodities
