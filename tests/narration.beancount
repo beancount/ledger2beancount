@@ -37,3 +37,11 @@
   Assets:Test                        10.00 EUR
   Equity:Opening-Balance            -10.00 EUR
 
+2026-12-14 * "0"
+  Assets:Test                        10.00 EUR
+  Equity:Opening-Balance            -10.00 EUR
+
+2026-12-14 note Assets:Test "0"
+
+2026-12-15 balance Assets:Test  80.00 EUR
+

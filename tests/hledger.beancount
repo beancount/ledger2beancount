@@ -457,3 +457,10 @@
 2026-12-14 txn "Explicit commodity format and default format"
   Assets:A               1234.56 CZK
   Assets:B                 -1234.56 CZK
+
+2026-12-14 txn "Zero metadata"
+  rank: "0"
+  Assets:A                 10.00 EUR
+    points: "0"
+  Assets:B
+

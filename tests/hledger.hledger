@@ -381,3 +381,9 @@ D 1,000.00 Kč
 2026-12-14 Explicit commodity format and default format
     Assets:A               1.234,56 Kč
     Assets:B                 -1,234.56
+
+2026-12-14 Zero metadata
+    ; rank: 0
+    Assets:A                 10.00 EUR  ; points: 0
+    Assets:B
+

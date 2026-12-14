@@ -834,7 +834,7 @@ sub pp_txn_header($) {
     $l = $i->[DATE] . " ";
     $l .= $i->[FLAG] ? "$i->[FLAG] " : "txn ";
     $l .= mk_beancount_string($i->[PAYEE]) . " " if defined $i->[PAYEE];
-    $l .= $i->[NARRATION] ? mk_beancount_string $i->[NARRATION] : mk_beancount_string "";
+    $l .= mk_beancount_string($i->[NARRATION] // "");
     if ($i->[TAG]) {
 	my @tags = map { pp_tags @{$_->[VALUE]} } @{$i->[TAG]};
 	$l .= " " . join " ", @tags;
@@ -907,7 +907,7 @@ sub dump_txn_header($) {
     print "D:   DATE: $i->[DATE]\n";
     print "D:   FLAG: " . ($i->[FLAG] ? $i->[FLAG] : "none") . "\n";
     print "D:   PAYEE: " . ($i->[PAYEE] ? $i->[PAYEE] : "none") . "\n";
-    print "D:   NARRATION: " . ($i->[NARRATION] ? $i->[NARRATION] : "none") . "\n";
+    print "D:   NARRATION: " . ($i->[NARRATION] // "none") . "\n";
     print "D:   TAG: " . ($i->[TAG] ? join ", ", map @{$_->[VALUE]}, @{$i->[TAG]} : "none") . "\n";
     print "D:   COMMENT: " . ($i->[COMMENT] ? pp_comment $i->[COMMENT] : "none") . "\n";
 }
@@ -1101,7 +1101,7 @@ sub parse_hledger_comment($) {
 	my $key = $+{key};
 	my $value = $+{value};
 	$l = $+{rest};
-	if ($value) {
+	if (length $value) {
 	    $value =~ s/\s+$//;
 	    if ($key eq "date" || $key eq "date2") {
 		my $year = $1 if $comment->[DATE] =~ /^(\d{4})-/;
@@ -1205,7 +1205,7 @@ sub pp_note_for_txn($$) {
     my ($header, $account) = @_;
 
     my $buf = "$header->[DATE] note $account ";
-    $buf .= mk_beancount_string $header->[NARRATION];
+    $buf .= mk_beancount_string($header->[NARRATION] // "");
     $buf .= "\n";
     return $buf;
 }
@@ -1359,7 +1359,7 @@ sub apply_account($$) {
     # in the payee sub-directive of account declaration match.
     if (@ledger_account_payee_match && $account =~ /:Unknown$/) {
 	# Set the default payee if necessary
-	if (!$narration) {
+	if (!length $narration) {
 	    $narration = "<Unspecified payee>";
 	}
 	foreach my $match (@ledger_account_payee_match) {
@@ -1863,12 +1863,12 @@ sub set_txn_payee($@) {
     my $narration = $header->[NARRATION];
 
     # Determine payee based on the narration field
-    if ($config->{hledger} && $narration && $narration =~ /$hledger_payee_narration_RE/) {
+    if ($config->{hledger} && length $narration && $narration =~ /$hledger_payee_narration_RE/) {
 	$header->[PAYEE] = $+{payee};
 	$header->[NARRATION] = $+{narration};
     }
     foreach my $custom_narration_RE (@{$config->{payee_split}}) {
-	if ($narration && $narration =~ /$custom_narration_RE/) {
+	if (length $narration && $narration =~ /$custom_narration_RE/) {
 	    $header->[PAYEE] = $+{payee};
 	    $header->[NARRATION] = $+{narration};
 	    last;
@@ -1880,7 +1880,7 @@ sub set_txn_payee($@) {
     while (!$match && @payee_match) {
 	my $payee_match = shift @payee_match;
 	foreach my $custom_narration_RE (keys %{$payee_match}) {
-	    if ($narration && $narration =~ /$custom_narration_RE/) {
+	    if (length $narration && $narration =~ /$custom_narration_RE/) {
 		$header->[PAYEE] = ${$payee_match}{$custom_narration_RE};
 		$match = 1;
 	    }
@@ -1934,7 +1934,7 @@ sub process_txn($$@) {
 
     # You can have a comment on the same line as the payee
     my ($narration, $comment) = split /  +\s*;|\s*\t+\s*;/, $+{narration}, 2;
-    $header->[NARRATION] = $narration if $narration;
+    $header->[NARRATION] = $narration if length $narration;
     my $metadata;
     if ($comment) {
 	$comment = create_comment 1, $comment, $header;
@@ -2254,7 +2254,7 @@ sub process_txn($$@) {
 	    my %seen;
 	    @accounts = grep { !$seen{$_}++ } @accounts;
 	    foreach (@accounts) {
-		print_line 0, pp_note_for_txn $header, $_ if $header->[NARRATION];
+		print_line 0, pp_note_for_txn $header, $_ if length $header->[NARRATION];
 	    }
 	    print_assertions @assertions;
 	    return;
