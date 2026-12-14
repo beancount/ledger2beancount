@@ -1,0 +1,8 @@
+
+2026-11-20 * Check empty account
+    Assets:Empty  0 = 0
+
+2026-11-20 * Set opening balance
+    Assets:Cash  = 10
+    Equity:Opening-Balance
+
