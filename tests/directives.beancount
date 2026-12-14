@@ -47,6 +47,7 @@
 1970-01-01 open Assets:Trailing-Whitespace
 1970-01-01 open Assets:What:A:Long:Name
 1970-01-01 open Equity:Opening-Balance
+1970-01-01 open Expenses:Food
 
 1970-01-01 commodity EUR
 1970-01-01 commodity USD
@@ -340,4 +341,19 @@ poptag #trailing
 2026-11-20 * "Test of apply account"
   Assets:Cash      10 USD
   Assets:Reserve  -10 USD
+
+
+1970-01-01 open Assets:Purse
+
+
+2026-12-15 * "Bucket: savings"
+  Expenses:Food                      10.00 EUR
+  Assets:Savings
+
+
+1970-01-01 open Assets:Wallet
+
+2026-12-15 * "Bucket: wallet"
+  Expenses:Food                      10.00 EUR
+  Assets:Wallet
 

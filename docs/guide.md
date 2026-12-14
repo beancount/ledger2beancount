@@ -755,6 +755,9 @@ the bucket account at any point in the file.
 Therefore, ledger2beancount adds the missing posting explicitly using
 the account name specified in the latest `bucket` directive.
 
+Adding the keyword `default` to an `account` declaration serves the
+same purpose as `bucket` and is also recognised by ledger2beancount.
+
 
 ## Fixated prices and costs
 

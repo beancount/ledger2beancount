@@ -2641,6 +2641,8 @@ while (@input) {
 		my $payee = $1;
 		$payee =~ s/\s+$//;
 		push @ledger_account_payee_match, create_match_account_payee $payee, $account;
+	    } elsif ($l =~ /^default\b/) {  # default
+		$ledger_bucket = map_account $account;
 	    } else {
 		print_comment_top_level $depth, $l;
 	    }

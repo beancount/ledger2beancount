@@ -339,3 +339,20 @@ account Reserve
     Reserve  -10 USD
 
 end apply account
+
+account Assets:Purse
+    default
+
+bucket Assets:Savings
+
+2026-12-15 * Bucket: savings
+    Expenses:Food                      10.00 EUR
+
+bucket Assets:Savings
+
+account Assets:Wallet
+    default
+
+2026-12-15 * Bucket: wallet
+    Expenses:Food                      10.00 EUR
+
