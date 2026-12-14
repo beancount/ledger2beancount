@@ -342,6 +342,10 @@ D 1000. GBP
 
 D 1.000, EUR
 
+2022-08-04 Use the current default format for GBP
+    Assets:Test           1.234,56 GBP
+    Assets:Test
+
 2022-08-04 Amount with decimal separator but no fractional part
     Assets:Test                     1,
     Assets:Test
@@ -349,6 +353,8 @@ D 1.000, EUR
 2022-08-04 Amount with decimal separator but no fractional part
     Assets:Test                 1, EUR
     Assets:Test
+
+D 1,000.00 EUR
 
 2022-12-16 Tag test  ; ♚:
     Assets:A                 10.00 EUR
@@ -369,3 +375,9 @@ D 1.000, EUR
 2022-12-16 Link and link_match  ; 10!20:
     Assets:A                 10.00 EUR
     Assets:B
+
+D 1,000.00 Kč
+
+2026-12-14 Explicit commodity format and default format
+    Assets:A               1.234,56 Kč
+    Assets:B                 -1,234.56

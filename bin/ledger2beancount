@@ -98,7 +98,7 @@ my %ledger_define; # Capture "define" statements
 my %ledger_commodity_format; # Ledger commodity format
 # Store some hledger info
 my @hledger_alias_regex; # regex aliases
-my $hledger_default_commodity; # default commodity set via "D" directive
+my $hledger_default; # Unconverted amount from the current D directive
 # Conversion notes for users from ledger2beancount
 my @conversion_notes;
 # Keep track of all ledger accounts and commodities to check for
@@ -987,8 +987,10 @@ sub convert_number($$) {
 	$number =~ s/\.//g;
 	$number =~ tr/,/./; # issue #204
     } elsif ($config->{hledger}) {
-	if ($currency && defined $ledger_commodity_format{$currency}) {
-	   my $format = $ledger_commodity_format{$currency};
+	# An explicit commodity format takes precedence over the current D.
+	my $format = defined $currency ? $ledger_commodity_format{$currency} : undef;
+	$format //= $hledger_default->[NUMBER] if $hledger_default;
+	if (defined $format) {
 	   # We use some shortcuts for the format; basically,
 	   # we just use format to figure out the decimal mark
 	   # character.  We don't care if anything else is in
@@ -1589,8 +1591,6 @@ sub parse_amount($) {
 	my $sign = $+{sign} ? $+{sign} : "";
 	if ($+{currency}) {
 	    $amount->[CURRENCY] = map_commodity $+{currency};
-	} elsif ($config->{hledger} && defined $hledger_default_commodity) {
-	    $amount->[CURRENCY] = $hledger_default_commodity;
 	}
 	$amount->[NUMBER] = $+{number};
 	return $sign, $amount, "$rest";
@@ -1612,6 +1612,9 @@ sub get_amount($) {
     my ($sign, $amount, $rest) = parse_amount $l;
 
     $amount->[NUMBER] = convert_number $amount->[NUMBER], $amount->[CURRENCY];
+    # A bare amount uses the format in D, even if the default commodity
+    # has a different format of its own.
+    $amount->[CURRENCY] //= $hledger_default->[CURRENCY] if $hledger_default;
 
     # ledger allows amounts without a leading zero (e.g. .10) but
     # beancount doesn't.
@@ -2688,19 +2691,12 @@ while (@input) {
 	# Not supported in beancount
 	print_comment_top_level $depth, $l;
 
-	my $info = $2;
-	my ($amount, $l) = get_amount $info;
-	my $commodity = $amount->[CURRENCY];
-	if ($l =~ /^\s*$comment_RE/) {
-	    # do nothing: we don't show D directive in beancount,
-	    # so we can discard the comment
-	} elsif ($l) {
-	    die "Unknown rest in D directive for $commodity: $l";
-        }
-	if (!defined $ledger_commodity_format{$commodity}) {
-	    $ledger_commodity_format{$commodity} = get_amount_format $info;
+	# Keep the original separators and replace both defaults together.
+	my (undef, $amount, $rest) = parse_amount $2;
+	if ($rest && $rest !~ /^\s*$comment_RE/) {
+	    die "Unknown rest in D directive for $amount->[CURRENCY]: $rest";
 	}
-	$hledger_default_commodity = $commodity;
+	$hledger_default = $amount if $config->{hledger};
     } elsif ($l =~ /^[!@]?(payee\s+.*)/) {  # payee declaration
 	print_comment_top_level $depth, $1;
 	@stanza = read_stanza \@input;

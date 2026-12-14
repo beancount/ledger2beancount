@@ -792,10 +792,11 @@ ledger2beancount will look for some hledger specific features:
 
 8. Sub-account balance assertions (`=*`) are supported.
 
-9. Digit group marks (space, comma, and period) are supported and
-   the format information from `commodity` and `D` directives is used
-   to convert the numbers correctly into the format required in
-   beancount.
+9. Digit group marks (space, comma, and period) are supported.  Each
+   `D` directive sets the default commodity and number format for
+   subsequent amounts.  If an amount names a commodity with its own
+   format, that format takes precedence.  Amounts without a commodity
+   use the format from the current `D` directive.
 
 
 ## Ignoring certain lines

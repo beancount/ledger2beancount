@@ -6,6 +6,7 @@
 * Accept all valid ledger tags
 * Improve parsing of lot information (accept elements in any order)
 * Ignore trailing whitespace in ledger directives
+* Honour changes to the default number format in hledger `D` directives
 * Stop creating empty note for balance assertion without narration
 * Avoid incorrect collision warning in implicit conversions
 * Avoid infinite loop for unterminated ledger blocks
