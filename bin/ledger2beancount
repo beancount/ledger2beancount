@@ -82,6 +82,8 @@ my $BEANCOUNT_COMMODITY_MAX_LEN = 24;
 my @beancount_root_names = qw/Assets Liabilities Equity Income Expenses/;
 
 my $config; # config parameters
+my @payee_split;
+my @payee_match;
 my $out; # Reference to either @pre_output or @output
 my @pre_output; # Used to store output of the script before automatic declarations
 my @output; # Text and pending balance assertions after automatic declarations
@@ -1990,27 +1992,17 @@ sub set_txn_payee($@) {
     my $narration = $header->[NARRATION];
 
     # Determine payee based on the narration field
-    if ($config->{hledger} && length $narration && $narration =~ /$hledger_payee_narration_RE/) {
-	$header->[PAYEE] = $+{payee};
-	$header->[NARRATION] = $+{narration};
-    }
-    foreach my $custom_narration_RE (@{$config->{payee_split}}) {
-	if (length $narration && $narration =~ /$custom_narration_RE/) {
+    if (length $narration) {
+	foreach my $split (@payee_split) {
+	    next unless $narration =~ $split;
 	    $header->[PAYEE] = $+{payee};
 	    $header->[NARRATION] = $+{narration};
 	    last;
 	}
-    }
-    # Config `payee_match` is an array of hashes
-    my @payee_match = @{$config->{payee_match}};
-    my $match = 0;
-    while (!$match && @payee_match) {
-	my $payee_match = shift @payee_match;
-	foreach my $custom_narration_RE (keys %{$payee_match}) {
-	    if (length $narration && $narration =~ /$custom_narration_RE/) {
-		$header->[PAYEE] = ${$payee_match}{$custom_narration_RE};
-		$match = 1;
-	    }
+	foreach my $rule (@payee_match) {
+	    next unless $narration =~ $rule->{pattern};
+	    $header->[PAYEE] = $rule->{payee};
+	    last;
 	}
     }
 
@@ -2509,6 +2501,18 @@ foreach (keys %default_commodities) {
 
 if (ref $config->{payee_match} ne ref []) {
     die "Config variable payee_match has to be a Yaml list";
+}
+
+# Compile the payee rules once.  A configured split takes precedence
+# over hledger's default split on the vertical bar.
+@payee_split = map { qr/$_/ } @{$config->{payee_split}};
+push @payee_split, $hledger_payee_narration_RE if $config->{hledger};
+foreach my $mapping (@{$config->{payee_match}}) {
+    # The first matching list entry wins.  Within a single mapping the
+    # old loop kept the last match, so check its keys in reverse order.
+    foreach my $pattern (reverse keys %$mapping) {
+	push @payee_match, { pattern => qr/$pattern/, payee => $mapping->{$pattern} };
+    }
 }
 
 # MAIN CONVERSION LOOP

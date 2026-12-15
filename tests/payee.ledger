@@ -31,6 +31,11 @@ commodity GBP
     Assets:Test                        10.00 EUR
     Equity:Opening-Balance            -10.00 EUR
 
+; Split off Tesco, then apply the first matching payee rule.
+2018-03-18 * Oyster card top-up test (Tesco)
+    Assets:Test                        10.00 EUR
+    Equity:Opening-Balance            -10.00 EUR
+
 2018-03-22 * Marriott reward1: test (£10.00)
     Assets:Test                        10.00 GBP
     Equity:Opening-Balance            -10.00 GBP
