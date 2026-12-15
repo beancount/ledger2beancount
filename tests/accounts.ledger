@@ -29,6 +29,7 @@ account Assets:Trailing-Whitespace
 ; These accounts lead to name collision
 account Expenses:Foo:Travel
 account Expenses:Bar:Travel
+    ; category: Business
 
 commodity EUR
 
@@ -353,6 +354,8 @@ account Expenses:Food
 
 account Expenses:Food
     alias food stuff
+    note Duplicate account
+    ; priority:: 42.0
 
 account Expenses:Food
     ; trailing whitespace

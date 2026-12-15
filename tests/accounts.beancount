@@ -62,6 +62,7 @@ option "title" "Test account names"
 ; These accounts lead to name collision
 1970-01-01 open Expenses:Travel
 ; 1970-01-01 open Expenses:Travel
+;   category: "Business"
 
 1970-01-01 commodity EUR
 
@@ -402,6 +403,8 @@ option "title" "Test account names"
 1970-01-01 open Expenses:Food
 
 ; 1970-01-01 open Expenses:Food
+;   description: "Duplicate account"
+;   priority: 42.0
 
 ; 1970-01-01 open Expenses:Food
 ;   ; trailing whitespace

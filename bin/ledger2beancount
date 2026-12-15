@@ -1486,6 +1486,39 @@ sub print_comment_top_level($$) {
 }
 
 
+# Notes, metadata and comments are common to account and commodity declarations.
+sub parse_declaration_field($$$) {
+    my ($depth, $line, $note_key) = @_;
+
+    if ($line =~ /^note\s+(.*)/) {
+	return { depth => $depth, key => $note_key, value => $1 };
+    } elsif ($line =~ /^$metadata_RE/) {
+	return { depth => $depth, key => $+{key}, value => $+{value}, typed => $+{typed} };
+    } else {
+	return { depth => $depth, comment => $line };
+    }
+}
+
+
+# Comment out a duplicate declaration together with all its metadata.
+sub print_declaration($) {
+    my ($decl) = @_;
+
+    my $emit = $decl->{duplicate} ? \&print_comment_top_level : \&print_line;
+    my $header = "$decl->{date} $decl->{type} $decl->{name}";
+    $header .= " ;$decl->{comment}" if defined $decl->{comment};
+    $emit->(0, $header);
+    foreach my $field (@{$decl->{fields}}) {
+	if (exists $field->{comment}) {
+	    print_comment_top_level $field->{depth}, $field->{comment};
+	} else {
+	    my $value = pp_metadata_value $field->{value}, $field->{typed};
+	    $emit->($field->{depth}, pp_metadata $field->{key}, $value);
+	}
+    }
+}
+
+
 # Add warning to output file
 sub print_warning($) {
     my ($warning) = @_;
@@ -2651,22 +2684,22 @@ while (@input) {
 	@stanza = read_stanza \@input;
 	# Avoid duplicate account declarations if two accounts are mapped
 	# to the same account and both have account declarations.
-	my $account_declaration = sprintf "$config->{account_open_date} open %s%s", $account, $comment ? " ;$comment" : "";
-	if ($account_declared{$account}) {
+	my $decl = {
+	    type => "open",
+	    date => $config->{account_open_date},
+	    name => $account,
+	    comment => $comment || undef,
+	    duplicate => $account_declared{$account},
+	    fields => [],
+	};
+	if ($decl->{duplicate}) {
 	    print_warning_once "Skipped second account declaration for $account (old $1)";
-	    print_comment_top_level $depth, $account_declaration;
-	} else {
-	    print_line $depth, $account_declaration;
 	}
 	$account_declared{$account} = 1;
+	# Even a duplicate declaration can introduce aliases and payee rules.
 	foreach $l (@stanza) {
 	    ($depth, $l) = strip_indentation $l;
-	    if ($l =~ /^note\s+(.*)/) {  # note
-		print_line $depth, pp_metadata "description", mk_beancount_string $1;
-	    } elsif ($l =~ /^$metadata_RE/) {  # metadata
-		my $value = pp_metadata_value $+{value}, $+{typed};
-		print_line $depth, pp_metadata $+{key}, $value;
-	    } elsif ($l =~ /^alias\s+(.*)/) {  # alias
+	    if ($l =~ /^alias\s+(.*)/) {  # alias
 		my $alias = $1;
 		$alias =~ s/\s+$//;
 		$ledger_alias{$alias} = $ledger_account;
@@ -2677,15 +2710,15 @@ while (@input) {
 	    } elsif ($l =~ /^default\b/) {  # default
 		$ledger_bucket = map_account $account;
 	    } else {
-		print_comment_top_level $depth, $l;
+		push @{$decl->{fields}}, parse_declaration_field $depth, $l, "description";
 	    }
 	}
+	print_declaration $decl;
     } elsif ($l =~ /^[!@]?commodity\s+(.*)/) {  # commodity declaration
 	$l = $1;
-	my $commodity;
-	my $comment = "";
+	my ($commodity, $comment);
 	if ($l =~ /^(?<commodity>$directive_symbol_RE)\s*($comment_RE)?$/) {
-	    $comment = " ;$+{comment}" if $+{comment};
+	    $comment = $+{comment} if $+{comment};
 	    $commodity = map_bare_commodity $+{commodity};
 	} elsif ($config->{hledger}) {
 	    # In hledger, a commodity directive can contain an amount
@@ -2695,7 +2728,7 @@ while (@input) {
 	    $commodity = $amount->[CURRENCY];
 	    $ledger_commodity_format{$commodity} = get_amount_format $l;
 	    if ($rest =~ /^\s*$comment_RE/) {
-		$comment = " ;$+{comment}";
+		$comment = $+{comment};
             } elsif ($rest) {
 		die "Unknown rest in commodity declaration for $commodity: $rest";
             }
@@ -2710,12 +2743,16 @@ while (@input) {
 	    next;
 	}
 	$commodity_declared{$commodity} = 1;
-	print_line $depth, sprintf "$config->{commodities_date} commodity %s%s", $commodity, $comment;
+	my $decl = {
+	    type => "commodity",
+	    date => $config->{commodities_date},
+	    name => $commodity,
+	    comment => $comment,
+	    fields => [],
+	};
 	foreach $l (@stanza) {
 	    ($depth, $l) = strip_indentation $l;
-	    if ($l =~ /^note\s+(.*)/) {  # note
-		print_line $depth, pp_metadata "name", mk_beancount_string $1;
-	    } elsif ($l =~ /^format\s+(.*)/) {  # format
+	    if ($l =~ /^format\s+(.*)/) {  # format
 		my ($amount, $l) = get_amount $1;
 		$ledger_commodity_format{$amount->[CURRENCY]} = get_amount_format $1;
 		if ($l =~ /^\s*$comment_RE/) {
@@ -2724,13 +2761,11 @@ while (@input) {
 		} elsif ($l) {
 		    die "Cannot parse commodity format information: $l";
 		}
-	    } elsif ($l =~ /^$metadata_RE/) {  # metadata
-		my $value = pp_metadata_value $+{value}, $+{typed};
-		print_line $depth, pp_metadata $+{key}, $value;
 	    } else {
-		print_comment_top_level $depth, $l;
+		push @{$decl->{fields}}, parse_declaration_field $depth, $l, "name";
 	    }
 	}
+	print_declaration $decl;
     } elsif ($l =~ /^[!@]?(D)\s*(.*)/) {
 	$out = \@output;
 

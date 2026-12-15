@@ -34,6 +34,11 @@ date.  The `note` is used as the `description`.  The sub-directives
 `alias` and `payee` are supported.  Other sub-directives are not
 supported.
 
+If several declarations refer to the same beancount account,
+ledger2beancount keeps the first `open` statement and comments out the
+others along with their notes and metadata.  The `alias` and `payee`
+rules from these declarations still apply to subsequent transactions.
+
 Unlike ledger, beancount requires declarations for all account names.
 If an account was not declared in your ledger file but used,
 ledger2beancount will automatically create an `open` statement in
