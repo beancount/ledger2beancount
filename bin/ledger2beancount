@@ -37,12 +37,13 @@ memoize('map_metadata');
 memoize('pp_date');
 
 use enum qw/DEPTH TYPE BLANK COMMENT POSTING FLAG ACCOUNT WHITESPACE AMOUNT
-            COST PRICE ASSERTION NUMBER CURRENCY DATE NOTE FIXATED NO_CURRENCY
+            COST PRICE ASSERTION NUMBER CURRENCY DATE AUXDATE NOTE FIXATED NO_CURRENCY
             TAG META KEY VALUE TYPED TXN_HEADER PAYEE NARRATION ADJUST_WHITESPACE
             PUSHTAG YEAR MATCH SUBACCOUNT/;
 
 # regular expression snippets used for ledger parsing
-my $date_RE = qr/\d+[^ =]+/;
+my $date_RE = qr/\d+[^ =\]]+/;
+my $note_date_RE = qr/\[(?=[\d=])(?<date>$date_RE)?(?:=(?<auxdate>$date_RE))?\]/;
 my $hledger_date_RE = qr#(\d{4}[./-])?\d{1,2}[./-]\d{1,2}#;
 my $flags_RE = qr/[*!]/;
 my $txn_header_RE = qr/^(?<date>$date_RE)(=(?<auxdate>$date_RE))?(\s+|$)(?<flag>$flags_RE)?(\s*\((?<code>[^)]*)\))?\s*(?<narration>.*)/;
@@ -1142,24 +1143,35 @@ sub parse_hledger_comment($) {
 # Parse a ledger comment.
 # Arguments:
 #  - a comment object
+#  - the default year
+#  - the header to update for a transaction comment, undef for a posting
 # Return values:
 #  - the comment (string)
 #  - an array reference with tags and metadata
-sub parse_ledger_comment($) {
-    my ($comment) = @_;
+sub parse_ledger_comment($$$) {
+    my ($comment, $year, $header) = @_;
 
     my $l = ";" . $comment->[VALUE];
     my $depth = $comment->[DEPTH];
     my @metadata;
 
-    if ($l =~ /^;\s*\[(?<postdate>$date_RE)?(=(?<auxdate>$date_RE))?\](?<comment>.*)/) {  # postdate/auxdate
-	$l = ";$+{comment}";
-	if ($+{postdate} && defined $config->{postdate_tag}) {
-	    push @metadata, create_metadata $depth, $config->{postdate_tag}, pp_date($+{postdate}, 0), 1;
+    # Ledger only considers the first bracketed group, and only before
+    # a colon.  A date in e.g. "Due:: [2022/04/30]" is a metadata value.
+    if ($l =~ /^;(?<before>[^:\[]*)$note_date_RE(?<after>.*)/) {
+	if ($header) {
+	    $header->[DATE] = pp_date $+{date}, $year if defined $+{date};
+	    $header->[AUXDATE] = $+{auxdate} if defined $+{auxdate};
+	} else {
+	    if (defined $+{date} && length $config->{postdate_tag}) {
+		push @metadata, create_metadata $depth, $config->{postdate_tag}, pp_date($+{date}, $year), 1;
+	    }
+	    if (defined $+{auxdate} && length $config->{auxdate_tag}) {
+		push @metadata, create_metadata $depth, $config->{auxdate_tag}, pp_date($+{auxdate}, $year), 1;
+	    }
 	}
-	if ($+{auxdate} && defined $config->{auxdate_tag}) {
-	    push @metadata, create_metadata $depth, $config->{auxdate_tag}, pp_date($+{auxdate}, 0), 1;
-	}
+	my ($before, $after) = @+{qw/before after/};
+	$before =~ s/\h+$// if $after =~ /^(\h|$)/;
+	$l = ";$before$after";
     }
 
     if ($l =~ /^$metadata_RE/) {  # metadata comment
@@ -1179,22 +1191,24 @@ sub parse_ledger_comment($) {
 # Parse a comment.
 # Arguments:
 #  - a comment object
+#  - the default year
+#  - the header for a transaction comment (optional)
 # Return values:
 #  - a comment object or undef if no remaining comment
 #  - an array reference with tags and metadata
-sub parse_comment($) {
-    my ($comment) = @_;
+sub parse_comment($$;$) {
+    my ($comment, $year, $header) = @_;
 
     my ($str, $metadata);
 
     if ($comment->[VALUE] =~ /^\s*$/) {
-	return $comment;
+	return $comment, [];
     }
 
     if ($config->{hledger}) {
 	($str, $metadata) = parse_hledger_comment $comment;
     } else {
-	($str, $metadata) = parse_ledger_comment $comment;
+	($str, $metadata) = parse_ledger_comment $comment, $year, $header;
     }
 
     if (defined $str && $str =~ /\S/) {
@@ -1930,8 +1944,6 @@ sub set_txn_payee($@) {
 sub process_txn($$@) {
     my ($year, $header_line, @txn) = @_;
 
-    my $in_postings = 0;
-
     if ($header_line !~ /^$date_RE/) {
 	die "Cannot process date in transaction header: $header_line\n";
     } elsif ($header_line !~ /^$txn_header_RE/) {
@@ -1943,7 +1955,9 @@ sub process_txn($$@) {
     my $header;
     $header->[TYPE] = TXN_HEADER;
     $header->[DATE] = pp_date $+{date}, $year;
+    $header->[AUXDATE] = $+{auxdate};
     $header->[FLAG] = $+{flag} if $+{flag};
+    my $code = $+{code};
 
     # You can have a comment on the same line as the payee
     my ($narration, $comment) = split /  +\s*;|\s*\t+\s*;/, $+{narration}, 2;
@@ -1951,7 +1965,7 @@ sub process_txn($$@) {
     my $metadata;
     if ($comment) {
 	$comment = create_comment 1, $comment, $header;
-	($comment, $metadata) = parse_comment $comment;
+	($comment, $metadata) = parse_comment $comment, $year, $header;
 	$header->[COMMENT] = $comment if $comment;
     }
 
@@ -1960,12 +1974,7 @@ sub process_txn($$@) {
 
     my @header_data = grep { $_->[TYPE] == META } @{$metadata};
     push @header_data, (grep { $_->[TYPE] == META || $_->[TYPE] == TAG } reverse @ledger_apply);
-    if (defined $+{auxdate} && defined $config->{auxdate_tag}) {
-	push @header_data, create_metadata 1, $config->{auxdate_tag}, pp_date($+{auxdate}, $year), 1;
-    }
-    if (defined $+{code} && defined $config->{code_tag}) {
-	push @header_data, create_metadata 1, $config->{code_tag}, $+{code}, 0;
-    }
+    my @header_comments;
 
     # Count total postings and postings that have amounts.  This is needed
     # to distinguish different kinds of balance assignments.
@@ -1978,6 +1987,12 @@ sub process_txn($$@) {
 	my ($depth, $l) = strip_indentation($l);
 	if ($l =~ /^$comment_RE/) {
 	    $line = create_comment $depth, $+{comment}, $header;
+	    if (!$total_postings) {
+		my ($comment, $metadata) = parse_comment $line, $year, $header;
+		push @header_comments, @{$metadata};
+		push @header_comments, $comment if $comment;
+		next;
+	    }
 	} elsif ($l =~ /^$posting_RE/) {
 	    $line = parse_posting $depth, $l, $header;
 	    $total_postings++;
@@ -2000,6 +2015,16 @@ sub process_txn($$@) {
 	$line->[DEPTH] = $depth;
 	push @txn_parsed, $line;
     }
+
+    # Transaction comments can override either date in the header.
+    if (defined $header->[AUXDATE] && length $config->{auxdate_tag}) {
+	push @header_data, create_metadata 1, $config->{auxdate_tag}, pp_date($header->[AUXDATE], $year), 1;
+    }
+    if (defined $code && defined $config->{code_tag}) {
+	push @header_data, create_metadata 1, $config->{code_tag}, $code, 0;
+    }
+    push @header_data, @header_comments;
+
     my @postings = grep { $_->[TYPE] == POSTING } @txn_parsed;
 
     # Deal with commodity-less amounts.  There are two cases:
@@ -2040,24 +2065,19 @@ sub process_txn($$@) {
 		print_warning_once "Comment or metadata on virtual posting preserved as comment";
 		push @txn_out, $i;
 	    } else {
-		my ($comment, $metadata) = parse_comment $i;
+		my ($comment, $metadata) = parse_comment $i, $year;
 		push @{$metadata}, $comment if $comment;
 		foreach (@{$metadata}) {
-		    if ($in_postings) {
-			if ($_->[TYPE] == TAG && $config->{move_posting_tags}) {
-			    $_->[DEPTH]--;
-			    push @header_data, $_;
-			} else {
-			    push @txn_out, $_;
-			}
-		    } else {
+		    if ($_->[TYPE] == TAG && $config->{move_posting_tags}) {
+			$_->[DEPTH]--;
 			push @header_data, $_;
+		    } else {
+			push @txn_out, $_;
 		    }
 		}
 	    }
 	} elsif ($i->[TYPE] == POSTING) {
 	    $skipped_posting = 0; # reset variable with each posting
-	    $in_postings = 1;
 
 	    $i->[ADJUST_WHITESPACE] += length $i->[ACCOUNT];
 	    # Check for virtual and deferred accounts
@@ -2154,7 +2174,7 @@ sub process_txn($$@) {
 
 	    my $metadata;
 	    if (defined $i->[COMMENT]) {
-		($i->[COMMENT], $metadata) = parse_comment $i->[COMMENT];
+		($i->[COMMENT], $metadata) = parse_comment $i->[COMMENT], $year;
 	    }
 
 	    if ($i->[ASSERTION]) {

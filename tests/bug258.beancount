@@ -1,0 +1,46 @@
+1970-01-01 open Assets:Bank
+1970-01-01 open Assets:Cash
+1970-01-01 open Assets:Checking
+1970-01-01 open Equity:Opening-Balance
+1970-01-01 open Expenses:Clothing
+
+1970-01-01 commodity EUR
+1970-01-01 commodity USD
+
+2022-04-30 * "Override both dates"
+  aux-date: 2022-04-28
+  Assets:Bank             10.00 EUR
+  Equity:Opening-Balance
+
+2022-05-01 balance Assets:Bank  10.00 EUR
+
+2021-04-30 * "Use the default year"
+  aux-date: 2021-04-28
+  Assets:Cash             10.00 EUR
+  Equity:Opening-Balance
+
+2026-01-01 * "Department Store" ; Returned Clothes
+  Expenses:Clothing      -100.00 USD
+    tags: "refund"
+  Assets:Checking
+
+2026-02-01 * "Department Store" ; Returned Clothes
+  aux-date: 2026-01-01
+  Expenses:Clothing      -100.00 USD
+    tags: "refund"
+  Assets:Checking
+
+2021-04-30 * "Keep the original auxiliary date"
+  aux-date: 2022-05-11
+  ; Returned by mail
+  Assets:Cash             10.00 EUR
+  Equity:Opening-Balance
+
+2022-05-28 * "Keep the transaction date"
+  due: 2022-06-30
+  ; [reference] [2022/05/12]
+  Assets:Cash             10.00 EUR  ; Paid
+    date: 2021-04-30
+    aux-date: 2021-04-28
+  Equity:Opening-Balance
+    date: 2021-04-29

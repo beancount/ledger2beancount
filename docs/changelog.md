@@ -25,6 +25,7 @@
 * Interpret amounts with leading zeros as decimal in calculations
 * Preserve a literal `0` in narrations and hledger metadata
 * Preserve repeated transaction and posting metadata as comments
+* Honour transaction and auxiliary date overrides in ledger comments
 * Preserve comments, tags and typed metadata on ignored virtual postings
 * Escape quotes and backslashes in lot notes
 * Handle Python blocks and tag directives at the end of a file

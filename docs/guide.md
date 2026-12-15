@@ -172,6 +172,13 @@ Ledger allows dates without a year if the year is declared using the
 `Y`, `year` and `apply year` directives.  If `date_format_no_year` is
 set, ledger2beancount can convert such dates to `YYYY-MM-DD`.
 
+In ledger, a comment on the transaction header or before the first
+posting can override the transaction date (`[2022-04-30]`), the auxiliary
+date (`[=2022-04-28]`) or both (`[2022-04-30=2022-04-28]`).  Each date
+without a year uses the current default year.  For example, with
+`year 2021`, the comment `; Returned clothes [04/30]` sets the transaction
+date to `2021-04-30` and keeps the text `Returned clothes`.
+
 Posting-level dates are recognised by ledger2beancount and stored as
 metadata according to the `postdate_tag` (`date` by default) but this
 has no effect in beancount.  There is
