@@ -16,13 +16,13 @@ use utf8;
 use feature 'unicode_strings';
 use open qw/:std :utf8/;
 
-use DateTime::Format::Strptime qw/strftime/;
 use File::BaseDir qw/config_home/;
 use Getopt::Long::Descriptive;
 use List::MoreUtils qw/uniq/;
 use Memoize qw/memoize flush_cache/;
-use Regexp::Common;
+use Regexp::Common qw/balanced/;
 use String::Interpolate qw/safe_interpolate/;
+use Time::Local qw/timegm/;
 use Unicode::Normalize;
 use YAML::XS qw/LoadFile/;
 
@@ -113,15 +113,7 @@ my %ledger_metadata;
 # Mapping of non-standard root names to their types
 my %root_names;
 
-# Date parsing functions
-my $date_iso = DateTime::Format::Strptime->new(
-    pattern  => "%Y-%m-%d",
-    on_error => "undef",
-);
-
-# These two will be initialized once we know the date format
-my $date_complete;
-my $date_no_year;
+my %date_parsers;
 
 my %root_mappings = (
     # ar - Arabic
@@ -606,6 +598,27 @@ sub mk_beancount_string($) {
 }
 
 
+# Load the general-purpose parser only when we need a custom format
+# or a date outside the range supported by Time::Local.
+sub parse_date($$) {
+    my ($str, $pattern) = @_;
+    require DateTime::Format::Strptime;
+    my $parser = $date_parsers{$pattern} //= DateTime::Format::Strptime->new(
+	pattern  => $pattern,
+	on_error => "undef",
+    );
+    return $parser->parse_datetime($str);
+}
+
+
+# timegm validates the calendar date and treats years below 1000 specially.
+sub utc_midnight($) {
+    my ($iso) = @_;
+    return unless $iso =~ /^([1-9]\d{3})-(\d\d)-(\d\d)$/;
+    return scalar eval { timegm(0, 0, 0, $3, $2 - 1, $1) };
+}
+
+
 # Print a date in ISO 8601 format (YYYY-MM-DD)
 sub pp_date($$) {
     my ($date_str, $year) = @_;
@@ -625,22 +638,23 @@ sub pp_date($$) {
 	$date_str_iso = sprintf "%4d-%02d-%02d", $year, $1, $2;
     }
     if ($date_str_iso) {
-	$date = $date_iso->parse_datetime($date_str_iso);
-	return strftime("%F", $date) if $date;
+	return $date_str_iso if defined utc_midnight($date_str_iso);
+	$date = parse_date($date_str_iso, "%Y-%m-%d");
+	return $date->ymd if $date;
     }
 
     # Try the configured date forms
-    $date = $date_complete->parse_datetime($date_str);
+    $date = parse_date($date_str, $config->{date_format});
     if ($date) {
-	return strftime("%F", $date);
+	return $date->ymd;
     } elsif (length $date_str >= 6) {
 	die "Can't parse date $date_str (set date_format and date_format_no_year)";
     }
 
-    $date = $date_no_year->parse_datetime($date_str);
+    $date = parse_date($date_str, $config->{date_format_no_year});
     if ($date) {
 	$date->set_year($year);
-	return strftime("%F", $date);
+	return $date->ymd;
     } else {
 	die "Can't parse date $date_str (set date_format_no_year)";
     }
@@ -731,13 +745,27 @@ sub pp_price($) {
 }
 
 
+# Get the next calendar day in ISO format.
+sub next_day($) {
+    my ($date) = @_;
+
+    # Work in UTC so changes to daylight saving time don't affect the date.
+    my $time = utc_midnight($date);
+    if (defined $time) {
+	my ($day, $month, $year) = (gmtime($time + 86400))[3..5];
+	return sprintf "%04d-%02d-%02d", $year + 1900, $month + 1, $day if defined $day;
+    }
+    return parse_date($date, "%Y-%m-%d")->add(days => 1)->ymd;
+}
+
+
 # pretty print a balance assertion in beancount format
 sub pp_assertion($) {
     my ($assertion) = @_;
 
     # Ledger checks the balance after the transaction.  Beancount checks
     # it at the beginning of the following day.
-    my $assertion_date = $date_iso->parse_datetime($assertion->[DATE])->add(days => 1)->ymd;
+    my $assertion_date = next_day $assertion->[DATE];
     return "$assertion_date balance $assertion->[ACCOUNT]  " . pp_amount $assertion->[AMOUNT];
 }
 
@@ -2473,16 +2501,6 @@ foreach (keys %default_commodities) {
     $config->{commodity_map}{$_} = $default_commodities{$_} if !exists $config->{commodity_map}{$_};
 }
 
-$date_complete = DateTime::Format::Strptime->new(
-    pattern  => $config->{date_format},
-    on_error => "undef",
-);
-
-$date_no_year = DateTime::Format::Strptime->new(
-    pattern  => $config->{date_format_no_year},
-    on_error => "undef",
-);
-
 if (ref $config->{payee_match} ne ref []) {
     die "Config variable payee_match has to be a Yaml list";
 }
@@ -2512,7 +2530,7 @@ while (defined(my $line = <$input>)) {
 close $input;
 
 # To store year declaration
-my $year = POSIX::strftime "%Y", localtime;
+my $year = (localtime)[5] + 1900;
 # The year to be used if there's no "apply year" in force; this is either
 # the current year (or no date was specified) or whatever was last
 # specified using the Y/year directive.

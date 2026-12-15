@@ -21,6 +21,18 @@ commodity USD
     Assets:Test               10.00 EUR {1.23 USD} [2018/03/16] @ 1.23 USD
     Equity:Opening-Balance   -12.30 USD
 
+2019/12/31 * Year end
+    Assets:Test                         1.00 USD = 1.00 USD
+    Equity:Opening-Balance
+
+2020/2/28 * Before leap day
+    Assets:Test                         1.00 USD = 2.00 USD
+    Equity:Opening-Balance
+
+2020/2/29 * Leap day
+    Assets:Test                         1.00 USD = 3.00 USD
+    Equity:Opening-Balance
+
 2020/6/2 * Date %Y/%m/%d
     Assets:Test                        10.00 EUR
     Assets:Test

@@ -34,6 +34,8 @@
 * Escape quotes and backslashes in lot notes
 * Handle Python blocks and tag directives at the end of a file
 * Handle CRLF line endings
+* Various performance improvements:
+    * Speed up conversion of dates
 * Improve test suite compatibility with upcoming ledger 3.5
 * Drop requirement on `Date::Calc`
 
