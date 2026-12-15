@@ -300,7 +300,7 @@ regular expressions and ledger2beancount stops when a match is
 found.
 
 Another use case for `payee_split` is [hledger's
-convention](https://hledger.org/journal.html#payee-and-note) of
+convention](https://hledger.org/2.0/hledger.html#payee-and-note) of
 separating the payee and narration with the pipe (`|`) symbol.
 While this convention is recognised for hledger files automatically
 (when the `hledger` option is set), you can use the following
@@ -650,7 +650,7 @@ ledger2beancount will print a warning to make you aware of this problem
 if it encounters a balance assertion with an account which has
 sub-accounts.
 
-Note that hledger supports [assertions for sub-accounts](https://hledger.org/hledger.html#assertions-and-subaccounts)
+Note that hledger supports [assertions for sub-accounts](https://hledger.org/2.0/hledger.html#assertions-and-subaccounts)
 using the `=*` syntax.  Beancount's behaviour is akin to hledger's `=*`
 syntax, so hledger users can use that feature to avoid compatibility
 problems.
