@@ -27,7 +27,7 @@ The majority of features from [ledger](https://ledger-cli.org/) and [hledger](ht
     * `Year` / `Y`, `apply year`
 * Flags
     * Transaction state (transaction flags)
-* Inline maths
+* Expression amounts (basic inline maths)
 * Lots
     * Lot dates
     * Lot notes
@@ -61,7 +61,7 @@ The majority of features from [ledger](https://ledger-cli.org/) and [hledger](ht
     * `tag`: skipped (not needed in beancount)
     * `value`: skipped (not supported in beancount)
 * Fixated prices (`=$10` and the `fixed` directive)
-* Lot value expressions (no equivalence in beancount)
+* Lot value expressions (valuation functions and fixed values are ignored)
 * Tags and links on posting-level (not supported by beancount)
 * Transaction codes: stored as metadata (no equivalence in beancount)
 * Virtual postings: can be skipped or converted to real postings

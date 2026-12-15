@@ -544,10 +544,13 @@ enabled.
 Lot costs and prices are supported, including per-unit and total lot
 costs.  Lot dates and lot notes are converted to beancount.
 
-Ledger allows [lot value expressions](https://www.ledger-cli.org/3.0/doc/ledger3.html#Lot-value-expressions)
-to indicate how to calculate the value of commodities.  Lot value
-expressions are ignored by ledger2beancount since there's no
-equivalence in beancount.
+Ledger uses [lot value expressions](https://ledger-cli.org/doc/ledger3.html#Lot-value-expressions)
+in double parentheses after an amount to specify how to value the lot.
+For example, `1 USD ((market))` uses Ledger's default valuation function,
+while `1 USD ((2 EUR))` sets a fixed value of `2 EUR` per unit.
+Beancount has no equivalent, so ledger2beancount keeps the amount and
+omits the expression.  It adds a conversion note unless the expression
+is `market`.
 
 The behaviour of ledger and beancount is different when it comes to
 costs.  In ledger, the statement
@@ -730,7 +733,9 @@ map these account names.
 
 ## Inline maths
 
-Ledger supports inline maths in transactions:
+Ledger calls calculations such as `(2 * 3 GBP)`
+[expression amounts](https://ledger-cli.org/doc/ledger3.html#Expression-amounts).
+You can use an expression as a posting amount or as a price after `@`.
 
 ```ledger
 2018-03-26 * Inline math
@@ -738,23 +743,22 @@ Ledger supports inline maths in transactions:
     Assets:Test2                       -0.88 EUR
 ```
 
-Beancount also supports inline maths, but support is limited to the basic
-arithmetic operations.  Basic maths is converted by ledger2beancount to
-the format expected by beancount.  Specifically, the commodity is moved
-from the inline maths construct in order to create the "number commodity"
-format expected by beancount.  Since beancount doesn't require round
-brackets to denote inline maths, they are dropped as well, resulting in:
+For basic arithmetic, ledger2beancount removes the outer parentheses
+and puts the commodity after the expression.  Beancount evaluates the
+calculation.
 
 ```beancount
-2018-03-26 * "Inline math"
+2018-03-26 * "Inline maths"
   Assets:Test1              1 GBP @ 1/1.14 EUR
   Assets:Test2                       -0.88 EUR
 ```
 
-Ledger additionally supports functions in inline maths, such as `abs`,
-`rounded`, and `roundto`.  Such complex inline maths is not supported
-by beancount.  It will result in a conversion note and an invalid
-beancount file.
+Beancount does not support Ledger functions such as `abs`, `rounded`
+and `roundto` in amounts.  Check any `Complex inline math` conversion
+notes even if `bean-check` succeeds.
+
+For double parentheses following an amount, such as `1 USD ((market))`,
+see [Lots](#lots).
 
 
 ## Implicit conversions
