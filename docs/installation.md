@@ -77,7 +77,7 @@ brew install cpanminus
 
 ## Microsoft Windows
 
-You can install [Strawberry Perl](http://strawberryperl.com/) on Windows
+You can install [Strawberry Perl](https://strawberryperl.com/) on Windows
 and use `cpanm` as described above to install the required Perl modules.
 ledger2beancount is not packaged for Windows but you can clone this Git
 repository and run the script.

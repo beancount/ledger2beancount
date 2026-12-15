@@ -4,7 +4,7 @@
 # ledger2beancount
 
 A script to automatically convert [Ledger](https://www.ledger-cli.org/)-based
-textual ledgers to [Beancount](http://furius.ca/beancount/) ones.
+textual ledgers to [Beancount](https://furius.ca/beancount/) ones.
 
 Conversion is based on (concrete) syntax, so that information that is not
 meaningful for accounting reasons but still valuable (e.g., comments,
@@ -155,6 +155,6 @@ use ledger2beancount and to configure it to your needs.
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     SPDX-License-Identifier: GPL-3.0-or-later

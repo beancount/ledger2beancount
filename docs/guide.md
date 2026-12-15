@@ -835,15 +835,15 @@ value.
 
 ## hledger syntax
 
-The syntax of [hledger](http://hledger.org/) is largely compatible with
+The syntax of [hledger](https://hledger.org/) is largely compatible with
 that of ledger.  If the `hledger` config option is set to `true`,
 ledger2beancount will look for some hledger specific features:
 
 1. hledger allows the [separation of a transaction's description into
-   payee and note](http://hledger.org/journal.html#payee-and-note)
+   payee and note](https://hledger.org/journal.html#payee-and-note)
    (narration) using the pipe character (`payee | narration`).
 
-2. hledger allows `date:` and `date2:` to specify [posting dates](http://hledger.org/journal.html#posting-dates)
+2. hledger allows `date:` and `date2:` to specify [posting dates](https://hledger.org/journal.html#posting-dates)
    in posting comments in addition to ledger's `[date=date2]` syntax.
 
 3. The syntax of tags is different in hledger: `tag1:, tag2:, tag3:` in

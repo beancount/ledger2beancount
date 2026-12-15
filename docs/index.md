@@ -18,7 +18,7 @@ toc: true
 
 [ledger2beancount](https://github.com/beancount/ledger2beancount/) is a
 script to automatically convert [Ledger](https://www.ledger-cli.org/)-based
-textual ledgers to [Beancount](http://furius.ca/beancount/) ones.
+textual ledgers to [Beancount](https://furius.ca/beancount/) ones.
 
 Conversion is based on (concrete) syntax, so that information that is not
 meaningful for accounting reasons but still valuable (e.g., comments,
