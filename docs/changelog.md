@@ -1,6 +1,6 @@
 # ledger2beancount releases
 
-## 2.8 (unreleased)
+## 2.8 (2026-12-15)
 
 * Replace deprecated `smartmatch` with `List::Util::any`
 * Accept all valid ledger tags

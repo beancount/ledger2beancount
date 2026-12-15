@@ -27,7 +27,7 @@ use Time::Local qw/timegm/;
 use Unicode::Normalize;
 use YAML::XS qw/LoadFile/;
 
-my $VERSION = "2.7";
+my $VERSION = "2.8";
 my $DEBUG = 0; # turn on for debugging output
 
 memoize('get_root_type');
