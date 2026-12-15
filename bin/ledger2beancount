@@ -1483,7 +1483,7 @@ sub map_bare_commodity($) {
 sub print_line($$) {
     my ($depth, $line) = @_;
 
-    push @$out, indent($depth, $line), "\n";
+    push @$out, indent($depth, $line) . "\n";
 }
 
 
@@ -1516,7 +1516,7 @@ sub print_comment_top_level($$) {
     if (!$comment) {
 	push @$out, ";\n";
     } else {
-	push @$out, "; ", indent($depth, $comment), "\n";
+	push @$out, "; " . indent($depth, $comment) . "\n";
     }
 }
 
