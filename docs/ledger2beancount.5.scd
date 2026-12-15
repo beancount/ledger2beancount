@@ -53,6 +53,11 @@ your *ledger* files correctly.
 *account_open_date* <string>
 	The date used to open accounts (default: *1970-01-01*).
 
+*booking_method_tag* <string>
+	The account metadata key that sets the booking method on the
+	beancount *open* directive.  For example, set this to *booking-method*
+	to use *; booking-method: FIFO*.  Disabled by default.
+
 *commodities_date* <string>
 	The date used to create commodities (default: *1970-01-01*).
 

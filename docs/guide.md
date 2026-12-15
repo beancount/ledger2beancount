@@ -39,6 +39,24 @@ ledger2beancount keeps the first `open` statement and comments out the
 others along with their notes and metadata.  The `alias` and `payee`
 rules from these declarations still apply to subsequent transactions.
 
+To choose a booking method for individual accounts, set
+`booking_method_tag: booking-method` in your configuration file.
+The following example selects average cost for one account.
+
+```ledger
+account Assets:Vanguard:RGAGX
+    ; booking-method: AVERAGE
+```
+
+ledger2beancount puts the method on the `open` directive.
+
+```beancount
+1970-01-01 open Assets:Vanguard:RGAGX "AVERAGE"
+```
+
+You can also put the comment on the account line after two spaces.
+Use a booking method supported by your version of beancount.
+
 Unlike ledger, beancount requires declarations for all account names.
 If an account was not declared in your ledger file but used,
 ledger2beancount will automatically create an `open` statement in

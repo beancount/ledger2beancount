@@ -6,6 +6,9 @@ date_format_no_year: "%m-%d"
 # Date used to open accounts
 account_open_date: "1970-01-01"  # Unix epoch, just because
 
+# Uncomment to use account metadata to set the beancount booking method.
+# booking_method_tag: booking-method
+
 # Date used to create commodities
 commodities_date: "1970-01-01"  # Unix epoch, just because
 

@@ -2,6 +2,9 @@
 ;
 ; SPDX-License-Identifier: GPL-3.0-or-later
 
+account Assets:Vanguard:RGAGX
+    ; booking-method: AVERAGE
+
 2018-09-27 * Test conversion of built-in commodity codes
     Assets:Test                        €10.00
     Assets:Test                       €-10.00

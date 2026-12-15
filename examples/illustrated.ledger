@@ -12,6 +12,11 @@
 account Assets:Test
     note Just a test account
 
+; With booking_method_tag set to booking-method, this becomes
+; 2010-03-01 open Assets:Vanguard:RGAGX "AVERAGE"
+account Assets:Vanguard:RGAGX
+    ; booking-method: AVERAGE
+
 ; Note that account declarations are not optional in beancount!
 account Assets:-Test
 account Assets:A

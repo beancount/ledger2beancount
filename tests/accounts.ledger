@@ -10,6 +10,14 @@ account Assets:Test
     alias test
     default
 
+account Assets:Vanguard:RGAGX  ; Mutual fund
+    note Retirement savings
+    ; booking-method: AVERAGE
+    ; ticker: RGAGX
+account Assets:Broker  ; booking-method: FIFO
+account Assets:Shares  ; booking-method: FIFO
+    ; booking-method:: "LIFO"
+
 account Equity:Opening balance
     note opening balance...
 account Assets:Vouchers:99Ranch
@@ -29,9 +37,11 @@ account Assets:Trailing-Whitespace
 ; These accounts lead to name collision
 account Expenses:Foo:Travel
 account Expenses:Bar:Travel
+    ; booking-method: NONE
     ; category: Business
 
 commodity EUR
+    ; booking-method: LIFO
 
 2018-03-17 * Test 1
     Assets:Test                        10.00 EUR

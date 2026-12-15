@@ -91,6 +91,13 @@ account_open_date
 
 :   The date used to open accounts (default: `1970-01-01`).
 
+booking_method_tag
+
+:   The metadata key in an account declaration that sets the booking
+    method on the beancount `open` directive.  For example, set
+    `booking_method_tag: booking-method` to use `; booking-method: FIFO`.
+    Leave this option unset or empty to keep the field as metadata.
+
 commodities_date
 
 :   The date used to create commodities (default: `1970-01-01`).

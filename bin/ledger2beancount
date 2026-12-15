@@ -1500,12 +1500,30 @@ sub parse_declaration_field($$$) {
 }
 
 
+# Return true if this account comment supplies the booking method.
+sub set_booking_method($$) {
+    my ($decl, $line) = @_;
+
+    return 0 unless length $config->{booking_method_tag};
+    return 0 unless $line =~ /^$metadata_RE/ && $+{key} eq $config->{booking_method_tag};
+
+    my $method = $+{value} // "";
+    $method =~ s/\h+$//;
+    $method =~ s/^"(.*)"$/$1/;
+    return 0 unless length $method;
+
+    $decl->{booking_method} = $method;
+    return 1;
+}
+
+
 # Comment out a duplicate declaration together with all its metadata.
 sub print_declaration($) {
     my ($decl) = @_;
 
     my $emit = $decl->{duplicate} ? \&print_comment_top_level : \&print_line;
     my $header = "$decl->{date} $decl->{type} $decl->{name}";
+    $header .= " " . mk_beancount_string $decl->{booking_method} if defined $decl->{booking_method};
     $header .= " ;$decl->{comment}" if defined $decl->{comment};
     $emit->(0, $header);
     foreach my $field (@{$decl->{fields}}) {
@@ -2696,6 +2714,7 @@ while (@input) {
 	    print_warning_once "Skipped second account declaration for $account (old $1)";
 	}
 	$account_declared{$account} = 1;
+	delete $decl->{comment} if defined $comment && set_booking_method($decl, ";$comment");
 	# Even a duplicate declaration can introduce aliases and payee rules.
 	foreach $l (@stanza) {
 	    ($depth, $l) = strip_indentation $l;
@@ -2710,6 +2729,7 @@ while (@input) {
 	    } elsif ($l =~ /^default\b/) {  # default
 		$ledger_bucket = map_account $account;
 	    } else {
+		next if set_booking_method $decl, $l;
 		push @{$decl->{fields}}, parse_declaration_field $depth, $l, "description";
 	    }
 	}

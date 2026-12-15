@@ -1,6 +1,8 @@
 ---
 beancount_header: accounts.header
 
+booking_method_tag: booking-method
+
 convert_virtual: true
 
 account_map:

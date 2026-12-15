@@ -43,6 +43,12 @@ option "title" "Test account names"
   description: "Test account"
   as-of: 2025-05-05
 
+1970-01-01 open Assets:Vanguard:RGAGX "AVERAGE" ; Mutual fund
+  description: "Retirement savings"
+  ticker: "RGAGX"
+1970-01-01 open Assets:Broker "FIFO"
+1970-01-01 open Assets:Shares "LIFO"
+
 1970-01-01 open Equity:Opening-Balance
   description: "opening balance..."
 1970-01-01 open Assets:Vouchers:99Ranch
@@ -61,10 +67,11 @@ option "title" "Test account names"
 
 ; These accounts lead to name collision
 1970-01-01 open Expenses:Travel
-; 1970-01-01 open Expenses:Travel
+; 1970-01-01 open Expenses:Travel "NONE"
 ;   category: "Business"
 
 1970-01-01 commodity EUR
+  booking-method: "LIFO"
 
 1970-01-01 open Assets:A
 1970-01-01 open Assets:Aaa

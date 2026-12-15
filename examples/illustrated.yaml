@@ -6,6 +6,8 @@ date_format_no_year: "%m/%d"
 # Date used to open accounts
 account_open_date: "2010-03-01"  # Unix epoch, just because
 
+booking_method_tag: booking-method
+
 # Date used to create commodities
 commodities_date: "2010-03-01"  # Unix epoch, just because
 
