@@ -28,7 +28,7 @@ The majority of features from [ledger](https://ledger-cli.org/) and [hledger](ht
 * Flags
     * Transaction state (transaction flags)
 * Inline maths
-    * Lots
+* Lots
     * Lot dates
     * Lot notes
     * Per unit and total costs and prices
