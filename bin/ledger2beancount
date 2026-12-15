@@ -84,7 +84,8 @@ my @beancount_root_names = qw/Assets Liabilities Equity Income Expenses/;
 my $config; # config parameters
 my $out; # Reference to either @pre_output or @output
 my @pre_output; # Used to store output of the script before automatic declarations
-my @output; # Used to store the output of the script after automatic declarations
+my @output; # Text and pending balance assertions after automatic declarations
+my @assertion_positions; # Indices of pending assertions in @output
 # Store accounts and commodities encountered and declared
 # value == undef: seen
 # value == 1: declared
@@ -734,10 +735,8 @@ sub pp_price($) {
 sub pp_assertion($) {
     my ($assertion) = @_;
 
-    # beancount evaluates balance assertions at the beginning of the day,
-    # whereas ledger evaluates them at the end of the txn. So we schedule the
-    # balance assertion for *after* the original txn. This assumes that there
-    # are no *other* txn in the same day that change the balance again.
+    # Ledger checks the balance after the transaction.  Beancount checks
+    # it at the beginning of the following day.
     my $assertion_date = $date_iso->parse_datetime($assertion->[DATE])->add(days => 1)->ymd;
     return "$assertion_date balance $assertion->[ACCOUNT]  " . pp_amount $assertion->[AMOUNT];
 }
@@ -1453,10 +1452,24 @@ sub print_line($$) {
 }
 
 
-sub print_assertions(@) {
-    my (@assertions) = @_;
+# Keep assertions in place until we know the final balance for the day.
+sub queue_assertions(@) {
+    foreach my $assertion (@_) {
+	push @output, $assertion;
+	push @assertion_positions, $#output;
+    }
+}
 
-    print_line 0, pp_assertion $_ foreach @assertions;
+
+sub format_assertions() {
+    my %last_balance;
+    foreach my $i (reverse @assertion_positions) {
+	my $assertion = $output[$i];
+	my ($date, $account, $amount) = @$assertion[DATE, ACCOUNT, AMOUNT];
+	my $last = $last_balance{$date}{$account}{$amount->[CURRENCY]} //= $amount->[NUMBER];
+	my $prefix = $amount->[NUMBER] eq $last ? "" : "; ";
+	$output[$i] = $prefix . pp_assertion($assertion) . "\n";
+    }
 }
 
 
@@ -2193,7 +2206,7 @@ sub process_txn($$@) {
 		    } else {
 			print_warning_once "Balance assignment with same account `$i->[ACCOUNT]` found";
 		    }
-		    print_assertions @assertions;
+		    queue_assertions @assertions;
 		    # Skip transaction (the transaction itself is just two
 		    # null postings, which are not valid in beancount)
 		    return;
@@ -2291,7 +2304,7 @@ sub process_txn($$@) {
 	    foreach (@accounts) {
 		print_line 0, pp_note_for_txn $header, $_ if length $header->[NARRATION];
 	    }
-	    print_assertions @assertions;
+	    queue_assertions @assertions;
 	    return;
 	}
     }
@@ -2317,7 +2330,7 @@ sub process_txn($$@) {
 		}
 	    }
 	}
-	print_assertions @assertions;
+	queue_assertions @assertions;
     }
 }
 
@@ -2776,6 +2789,8 @@ while (@input) {
 	print_line 0, $l;
     }
 }
+
+format_assertions;
 
 # Check for renames
 foreach (sort keys %ledger_accounts) {

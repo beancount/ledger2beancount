@@ -588,8 +588,11 @@ First, beancount evaluates balance assertions at the beginning
 of the day whereas ledger evaluates them at the end of the day (up to
 ledger 3.1.1) or at the end of the transaction (newer versions of ledger).
 Therefore, we schedule the balance assertion for the day *after* the
-original transaction.  This assumes that there are no other transactions
-on the same day that change the balance again for this account.
+original transaction.  If several assertions specify different balances
+for the same account and currency on the same day, ledger2beancount uses
+the last one in the file and comments out earlier conflicting assertions.
+If a later transaction that day changes the balance again without an
+assertion, the last assertion may still fail in beancount.
 
 Second, there is a difference in the amount taken into consideration
 for the balance assertion.  While ledger only considers the value of the

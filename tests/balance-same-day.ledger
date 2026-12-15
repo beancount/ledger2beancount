@@ -1,0 +1,30 @@
+2018-03-29 * Opening balance
+    Equity:Opening    -100 AUD = -100 AUD
+    Assets:Bank        100 AUD = 100 AUD
+
+2018-03-29 * Euro deposit
+    Assets:Bank         50 EUR = 50 EUR
+    Equity:Opening
+
+2018-03-29 * Balance check
+    Assets:Bank          0 AUD = 100 AUD
+
+2018-03-29 * Withdrawal
+    Expenses:Cash       20 AUD
+    Assets:Bank        -20 AUD = 80 AUD
+
+2018-03-30 * Cash deposit
+    Assets:Bank         10 AUD = 90 AUD
+    Expenses:Cash
+
+2018-03-30 Adjustment
+    Assets:Wallet              = 100 AUD
+    Equity:Opening
+
+2018-03-30 * Lunch
+    Expenses:Food       10 AUD
+    Assets:Wallet      -10 AUD = 90 AUD
+
+2018-03-30 * Empty wallet
+    Assets:Wallet      -90 AUD = 0 AUD
+    Assets:Cash

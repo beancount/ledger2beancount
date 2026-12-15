@@ -535,9 +535,9 @@ tag foo
 ; beancount evaluates balance assertions at the *beginning* of the day
 
 ; ledger2beancount therefore schedules the balance assertion for the
-; day *after* the original transaction.  But this assumes that there
-; are no other transactions on the same day that change the balance
-; again for this account.
+; day *after* the original transaction.  For the same account and
+; currency, the last assertion of the day takes precedence.  Further
+; postings that day can still change the balance after this assertion.
 
 2018-03-28 * Balance asserts are evaluated immediately in ledger, not so in beancount
     Assets:Bal                          10.00 EUR = 10.00 EUR

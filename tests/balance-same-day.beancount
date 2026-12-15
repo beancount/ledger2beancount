@@ -1,0 +1,53 @@
+1970-01-01 open Assets:Bank
+1970-01-01 open Assets:Cash
+1970-01-01 open Assets:Wallet
+1970-01-01 open Equity:Opening
+1970-01-01 open Expenses:Cash
+1970-01-01 open Expenses:Food
+
+1970-01-01 commodity AUD
+1970-01-01 commodity EUR
+
+2018-03-29 * "Opening balance"
+  Equity:Opening    -100 AUD
+  Assets:Bank        100 AUD
+
+2018-03-30 balance Equity:Opening  -100 AUD
+; 2018-03-30 balance Assets:Bank  100 AUD
+
+2018-03-29 * "Euro deposit"
+  Assets:Bank         50 EUR
+  Equity:Opening
+
+2018-03-30 balance Assets:Bank  50 EUR
+
+2018-03-29 note Assets:Bank "Balance check"
+
+; 2018-03-30 balance Assets:Bank  100 AUD
+
+2018-03-29 * "Withdrawal"
+  Expenses:Cash       20 AUD
+  Assets:Bank        -20 AUD
+
+2018-03-30 balance Assets:Bank  80 AUD
+
+2018-03-30 * "Cash deposit"
+  Assets:Bank         10 AUD
+  Expenses:Cash
+
+2018-03-31 balance Assets:Bank  90 AUD
+
+2018-03-30 pad Assets:Wallet Equity:Opening
+; 2018-03-31 balance Assets:Wallet  100 AUD
+
+2018-03-30 * "Lunch"
+  Expenses:Food       10 AUD
+  Assets:Wallet      -10 AUD
+
+; 2018-03-31 balance Assets:Wallet  90 AUD
+
+2018-03-30 * "Empty wallet"
+  Assets:Wallet      -90 AUD
+  Assets:Cash
+
+2018-03-31 balance Assets:Wallet  0 AUD
