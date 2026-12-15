@@ -759,19 +759,40 @@ beancount file.
 
 ## Implicit conversions
 
-ledger allows implicit conversions under some circumstances, such as in
-this example:
+Ledger can infer an exchange rate from postings in two currencies.  Check
+the currency symbols carefully since a typo can turn an ordinary
+transaction into an implicit conversion.
 
 ```ledger
-2019-01-29 * Implicit conversion
-    Assets:A                 10.00 EUR
-    Assets:B                -11.42 USD
+2024-12-30 Currency exchange
+    Assets:Cash       40.25 BAM
+    Assets:Cash        -820 TRY
 ```
 
-They are generally a bad idea since they make it very easy to hide
-problems that are hard to track down.  Since beancount doesn't support
-implicit conversions, ledger2beancount will calculate and add an
-exchange rate.
+Beancount requires an explicit price for this exchange.  ledger2beancount
+divides 820 by 40.25 and adds `@ 20.3726708074534 TRY` to the `BAM`
+posting.
+
+### Rounding errors
+
+The exact rate is a repeating decimal.  Multiplying the rounded rate by
+40.25 leaves a difference of `-0.000000000000650 TRY`.  Since `-820 TRY`
+has no decimal places, beancount uses zero tolerance for TRY by default
+and `bean-check` reports `Transaction does not balance`.  Even a total
+price of `@@ 820 TRY` can leave a rounding difference because beancount
+converts it to a unit price internally.
+
+To set a default tolerance for TRY, you can add the following option to
+the beancount file.  Choose the value carefully, as it also affects other
+transactions in TRY.
+
+```beancount
+option "inferred_tolerance_default" "TRY:0.004"
+```
+
+To include the option on every conversion, put it in a file such as
+`header.beancount` and set `beancount_header: header.beancount` in your
+[configuration file](configuration.md#other-options).
 
 
 ## Buckets
