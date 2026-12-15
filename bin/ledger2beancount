@@ -90,6 +90,7 @@ my @assertion_positions; # Indices of pending assertions in @output
 # value == undef: seen
 # value == 1: declared
 my %account_declared;
+my %has_subaccounts;
 my %commodity_declared;
 # Store some ledger directives relevant for processing
 my @ledger_apply; # Capture open "apply" statements
@@ -1399,6 +1400,13 @@ sub map_account($) {
 	}
     }
     $account_declared{$account} = undef if not defined $account_declared{$account};
+    # Record all ancestors when we first see an account.  A balance
+    # assertion can then check for sub-accounts with a single lookup.
+    my $parent = $account;
+    while ($parent =~ s/:[^:]+\z//) {
+	last if $has_subaccounts{$parent};
+	$has_subaccounts{$parent} = 1;
+    }
     return $account;
 }
 
@@ -2403,10 +2411,8 @@ sub process_txn($$@) {
 	    #
 	    # Print a warning if there are any sub-accounts of the account
 	    # in the assertion.
-	    foreach my $account (keys %account_declared) {
-		if ($account =~ /^$assertion->[ACCOUNT]:/ && $assertion->[TYPE] != SUBACCOUNT) {
-		    print_warning_once "Assertion for $assertion->[ACCOUNT] may fail due to sub-accounts";
-		}
+	    if ($assertion->[TYPE] != SUBACCOUNT && $has_subaccounts{$assertion->[ACCOUNT]}) {
+		print_warning_once "Assertion for $assertion->[ACCOUNT] may fail due to sub-accounts";
 	    }
 	}
 	queue_assertions @assertions;

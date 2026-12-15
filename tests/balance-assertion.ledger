@@ -48,6 +48,11 @@ commodity $
     Assets:Cash                                 = $500.00
     Equity:Adjustments
 
+; Warn about Test3's descendant, but not about the earlier assertion
+; on Test2 since its sub-account wasn't known at the time.
+account Assets:Test2:Savings
+account Assets:Test3:Bank:Savings
+
 2019-01-25 * Balance assertion with comment
     Assets:Test3                       10.00 EUR = 10.00 EUR ; comment
     Equity:Opening-Balance            -10.00 EUR
