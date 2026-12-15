@@ -40,17 +40,18 @@ option "title" "Test account names"
 ; SPDX-License-Identifier: GPL-3.0-or-later
 
 1970-01-01 open Assets:Test
-  description: "Test account"
+  note: "Test account"
+  description: "Cash on hand"
   as-of: 2025-05-05
 
 1970-01-01 open Assets:Vanguard:RGAGX "AVERAGE" ; Mutual fund
-  description: "Retirement savings"
+  note: "Retirement savings"
   ticker: "RGAGX"
 1970-01-01 open Assets:Broker "FIFO"
 1970-01-01 open Assets:Shares "LIFO"
 
 1970-01-01 open Equity:Opening-Balance
-  description: "opening balance..."
+  note: "opening balance..."
 1970-01-01 open Assets:Vouchers:99Ranch
 1970-01-01 open Assets:Vouchers:99Ranch:99Test
 1970-01-01 open Liabilities:Credit-Card:Test
@@ -410,7 +411,7 @@ option "title" "Test account names"
 1970-01-01 open Expenses:Food
 
 ; 1970-01-01 open Expenses:Food
-;   description: "Duplicate account"
+;   note: "Duplicate account"
 ;   priority: 42.0
 
 ; 1970-01-01 open Expenses:Food

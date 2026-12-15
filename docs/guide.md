@@ -30,9 +30,10 @@ expected syntax (and semantics) for all such values is that of
 
 ledger2beancount will convert ledger account declarations to beancount
 `open` statements using the `account_open_date` variable as the opening
-date.  The `note` is used as the `description`.  The sub-directives
-`alias` and `payee` are supported.  Other sub-directives are not
-supported.
+date.  A `note` sub-directive becomes `note:` metadata on the `open`
+statement.  To set a separate description, use `; description: ...`
+in the account declaration.  The sub-directives `alias` and `payee`
+are also supported.
 
 If several declarations refer to the same beancount account,
 ledger2beancount keeps the first `open` statement and comments out the
@@ -141,11 +142,12 @@ posting prices and the quoted amount in a `P` directive.
 
 ## Commodities
 
-Like accounts, ledger2beancount will convert ledger commodity
-declarations to beancount.  The `note` is converted to `name`.  As with
-account names, ledger2beancount will create `commodity` statements for
-all commodities used in your ledger file (if `automatic_declarations`
-is `true`).
+ledger2beancount converts a `note` on a commodity declaration to `note:`
+metadata.  To give the commodity a display name for tools such as Fava,
+add `; name: Euro` to the declaration.  Both fields can appear together.
+
+If `automatic_declarations` is `true`, ledger2beancount creates
+`commodity` statements for all commodities used in your ledger file.
 
 ledger2beancount will automatically convert commodities to valid
 beancount commodities.  This involves replacing all invalid characters

@@ -6,9 +6,9 @@
 ; Accounts
 ; ------------------------------------------------------------------------
 
-; Declarations are converted to ledger
+; Account declarations become beancount open directives
 ; The variable `account_open_date` (here 2010-03-01) is used as the open date
-; The "note" is converted to "description"
+; The "note" becomes "note:" metadata on the open directive
 account Assets:Test
     note Just a test account
 
@@ -81,11 +81,11 @@ account Liabilities:Credit Card_Test
 ; Commodities
 ; ------------------------------------------------------------------------
 
-; Declarations are converted to ledger
-; The variable `commodities_date` is used as the open date
-; The "note" is converted to "name"
+; The variable `commodities_date` sets the date of the commodity directive
+; A display name can be given independently of the note
 commodity EUR
-    note Euro
+    ; name: Euro
+    note Introduced in 1999
 
 ; £10.00 -> 10.00 EUR
 2018-03-28 * Commodity symbols like £ have to be converted

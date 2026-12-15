@@ -1487,11 +1487,11 @@ sub print_comment_top_level($$) {
 
 
 # Notes, metadata and comments are common to account and commodity declarations.
-sub parse_declaration_field($$$) {
-    my ($depth, $line, $note_key) = @_;
+sub parse_declaration_field($$) {
+    my ($depth, $line) = @_;
 
     if ($line =~ /^note\s+(.*)/) {
-	return { depth => $depth, key => $note_key, value => $1 };
+	return { depth => $depth, key => "note", value => $1 };
     } elsif ($line =~ /^$metadata_RE/) {
 	return { depth => $depth, key => $+{key}, value => $+{value}, typed => $+{typed} };
     } else {
@@ -2730,7 +2730,7 @@ while (@input) {
 		$ledger_bucket = map_account $account;
 	    } else {
 		next if set_booking_method $decl, $l;
-		push @{$decl->{fields}}, parse_declaration_field $depth, $l, "description";
+		push @{$decl->{fields}}, parse_declaration_field $depth, $l;
 	    }
 	}
 	print_declaration $decl;
@@ -2782,7 +2782,7 @@ while (@input) {
 		    die "Cannot parse commodity format information: $l";
 		}
 	    } else {
-		push @{$decl->{fields}}, parse_declaration_field $depth, $l, "name";
+		push @{$decl->{fields}}, parse_declaration_field $depth, $l;
 	    }
 	}
 	print_declaration $decl;

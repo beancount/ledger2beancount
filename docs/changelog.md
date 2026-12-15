@@ -8,6 +8,7 @@
 * Comment out conflicting balance assertions superseded on the same day
 * Comment out notes and metadata along with duplicate account declarations
 * Support per-account booking methods with `booking_method_tag`
+* Keep `note` as metadata on account and commodity declarations
 * Ignore trailing whitespace in ledger directives
 * Honour changes to the default number format in hledger `D` directives
 * Stop creating empty note for balance assertion without narration
