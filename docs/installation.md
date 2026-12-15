@@ -10,6 +10,7 @@ ledger2beancount is a Perl script and relies on the following modules:
 * `List::Util`
 * `Math::BigFloat` (included with Perl)
 * `Regexp::Common`
+* `Scalar::Util` (included with Perl)
 * `String::Interpolate`
 * `Time::Local` (included with Perl)
 * `YAML::XS`

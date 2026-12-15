@@ -21,6 +21,7 @@ use Getopt::Long::Descriptive;
 use List::MoreUtils qw/uniq/;
 use Memoize qw/memoize flush_cache/;
 use Regexp::Common qw/balanced/;
+use Scalar::Util qw/looks_like_number/;
 use String::Interpolate qw/safe_interpolate/;
 use Time::Local qw/timegm/;
 use Unicode::Normalize;
@@ -1056,12 +1057,15 @@ sub convert_number($$) {
 }
 
 
-# Convert number from an amount to an integer
+# Get the numeric value of an amount
 # A number can contain commas (,) and inline math
 sub number2int($) {
     my ($number) = @_;
 
     $number =~ s/,//g;
+    # Only inline math needs to be evaluated as a Perl expression.
+    return 0 + $number if looks_like_number($number);
+
     # Perl interprets integer literals such as 010 as octal in eval.
     # Strip leading zeros on each operand, never after a decimal point.
     $number =~ s/(?<![\d.])0+(?=\d)//g;
@@ -2362,23 +2366,13 @@ sub process_txn($$@) {
     # If there's no amount or all amounts are 0, the transaction only
     # exists for balance assertions.  In that case, convert the
     # transaction into a note.
-    if (@assertions) {
-	my $num_amount_not_null = 0;
-	my @accounts;
-	foreach my $i (@txn_parsed) {
-	    next if $i->[TYPE] != POSTING;
-	    $num_amount_not_null++ if $i->[AMOUNT] && number2int $i->[AMOUNT]->[NUMBER] != 0;
-	    push @accounts, $i->[ACCOUNT] if defined $i->[ASSERTION];
+    if (@assertions && !(any { $_->[AMOUNT] && number2int($_->[AMOUNT]->[NUMBER]) != 0 } @postings)) {
+	my @accounts = map { $_->[ACCOUNT] } grep { defined $_->[ASSERTION] } @postings;
+	foreach (uniq @accounts) {
+	    print_line 0, pp_note_for_txn $header, $_ if length $header->[NARRATION];
 	}
-	if ($num_amount_not_null == 0) {
-	    my %seen;
-	    @accounts = grep { !$seen{$_}++ } @accounts;
-	    foreach (@accounts) {
-		print_line 0, pp_note_for_txn $header, $_ if length $header->[NARRATION];
-	    }
-	    queue_assertions @assertions;
-	    return;
-	}
+	queue_assertions @assertions;
+	return;
     }
 
     # Add the header and pre-posting data at the beginning of the array

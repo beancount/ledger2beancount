@@ -8,6 +8,7 @@ requires 'List::MoreUtils';
 requires 'List::Util', '>= 1.55';
 requires 'Math::BigFloat';
 requires 'Regexp::Common';
+requires 'Scalar::Util';
 requires 'String::Interpolate';
 requires 'Time::Local';
 requires 'Unicode::Normalize';

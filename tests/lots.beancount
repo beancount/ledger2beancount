@@ -354,6 +354,10 @@ option "inferred_tolerance_default" "GBP:0.004"
   Assets:A                    010 EUR @ 2 USD
   Assets:B                 -20.00 USD
 
+2019-01-29 * "Implicit conversion with thousands separators"
+  Assets:A              1,000.00 EUR @ 1.25 USD
+  Assets:B             -1,250.00 USD
+
 2019-01-29 * "Leading zeros in inline maths"
   Assets:A                008+ 0.005 EUR @ 2 USD
   Assets:B                -16.010 USD
