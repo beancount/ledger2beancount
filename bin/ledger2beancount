@@ -72,9 +72,6 @@ my $ledger_bare_commodity_RE = qr/[^"\s;]+/;
 my $comment_top_level_RE = qr/[;#%|*]\s?(?<comment>.*?)/;
 my $comment_RE = qr/;(?<comment>.*)/;
 my $metadata_RE = qr/;\s*(?<key>[^\h:][^\h]*?):(?<typed>:)?(\s*$|\s+(?<value>.*))/;
-# Postings: this does not match everything, just ensures a line consists of
-# a posting
-my $posting_RE = qr/((?<flag>$flags_RE)\s+)?(?<account>$account_RE)/;
 
 # Maximum limit for beancount commodities
 my $BEANCOUNT_COMMODITY_MAX_LEN = 24;
@@ -1434,7 +1431,7 @@ sub apply_account($$) {
 
     if (exists $ledger_alias{$account}) {
 	$account = $ledger_alias{$account};
-    } else {
+    } elsif (@ledger_apply) {
 	$account = map_account_apply $account;
     }
     return map_account($account);
@@ -1717,9 +1714,9 @@ sub parse_amount($) {
         $l =~ /^(?<sign>$sign_RE)?\s*(?<number>$number_RE)(?<space>\s*)(?<rest>($|[;={(@]).*)$/) {
 	$amount->[WHITESPACE] = $+{space};
 	my $rest = $+{rest};
-	my $sign = $+{sign} ? $+{sign} : "";
-	if ($+{currency}) {
-	    $amount->[CURRENCY] = map_commodity $+{currency};
+	my $sign = $+{sign} // "";
+	if (my $currency = $+{currency}) {
+	    $amount->[CURRENCY] = map_commodity $currency;
 	}
 	$amount->[NUMBER] = $+{number};
 	return $sign, $amount, "$rest";
@@ -1779,6 +1776,7 @@ sub get_lot($) {
 
     # Find the amount
     ($amount, $l) = get_amount $l;
+    return $amount, undef, $l unless length $l;
 
     # Most amounts are not followed by lot information.  If the amount
     # is followed by something we know can't be a lot information,
@@ -1872,12 +1870,12 @@ sub parse_posting($$$) {
     # Account: an account can be pretty much anything, but we know:
     # * It's the first thing after a flag.
     # * It ends with two spaces, a tab or the end of line
-    if ($l =~ /^(.*?)((  |\t| \t|\s*$)\h*)(.*)/) {
-	$posting->[ACCOUNT] = $1;
-	# We don't store whitespace as integer because users might use tabs
-	$posting->[WHITESPACE] = $2;
-	$l = $4;
-    }
+    # Capture the separator to preserve spaces and tabs in the output.
+    my ($account, $space, $rest) = split /((?: [ \t]|\t)\h*|\s+$)/, $l, 2;
+    $posting->[ACCOUNT] = $account // "";
+    $posting->[WHITESPACE] = $space // "";
+    return $posting unless length $rest;
+    $l = $rest;
 
     # Next we probably have an amount or a lot, but this is not necessarily
     # the case: it could also be a balance assignment (=) or a
@@ -1886,6 +1884,7 @@ sub parse_posting($$$) {
     if ($l =~ /^[^=;]/) {
 	($posting->[AMOUNT], $posting->[COST], $l) = get_lot $l;
     }
+    return $posting unless length $l;
 
     # A price: either @, @@, (@), or (@@)
     if ($l =~ /^(\()?(@@?)\)?\s*(.*)/) {
@@ -2006,6 +2005,8 @@ sub set_txn_payee($@) {
 	}
     }
 
+    return $header unless @metadata;
+
     my @skip_tags;
     my $seen_meta_payee = 0;
     foreach my $i (grep { $_->[TYPE] == META } @metadata) {
@@ -2036,9 +2037,8 @@ sub set_txn_payee($@) {
 sub process_txn($$@) {
     my ($year, $header_line, @txn) = @_;
 
-    if ($header_line !~ /^$date_RE/) {
-	die "Cannot process date in transaction header: $header_line\n";
-    } elsif ($header_line !~ /^$txn_header_RE/) {
+    if ($header_line !~ $txn_header_RE) {
+	die "Cannot process date in transaction header: $header_line\n" unless $header_line =~ /^$date_RE/;
 	die "Cannot process transaction header: $header_line\n";
     }
 
@@ -2048,46 +2048,45 @@ sub process_txn($$@) {
     $header->[TYPE] = TXN_HEADER;
     $header->[DATE] = pp_date $+{date}, $year;
     $header->[AUXDATE] = $+{auxdate};
-    $header->[FLAG] = $+{flag} if $+{flag};
+    $header->[FLAG] = $+{flag};
     my $code = $+{code};
 
     # You can have a comment on the same line as the payee
     my ($narration, $comment) = split /  +\s*;|\s*\t+\s*;/, $+{narration}, 2;
     $header->[NARRATION] = $narration if length $narration;
-    my $metadata;
+    my @header_data;
     if ($comment) {
+	my $metadata;
 	$comment = create_comment 1, $comment, $header;
 	($comment, $metadata) = parse_comment $comment, $year, $header;
 	$header->[COMMENT] = $comment if $comment;
+	my @tags = grep { $_->[TYPE] == TAG } @{$metadata};
+	$header->[TAG] = \@tags if @tags;
+	@header_data = grep { $_->[TYPE] == META } @{$metadata};
     }
-
-    my @tags = grep { $_->[TYPE] == TAG } @{$metadata};
-    $header->[TAG] = \@tags if @tags;
-
-    my @header_data = grep { $_->[TYPE] == META } @{$metadata};
     push @header_data, (grep { $_->[TYPE] == META || $_->[TYPE] == TAG } reverse @ledger_apply);
     my @header_comments;
 
     # Count total postings and postings that have amounts.  This is needed
     # to distinguish different kinds of balance assignments.
-    my $total_postings = 0;
+    my @postings;
     my $postings_with_amount = 0;
     my $postings_with_amount_and_commodity = 0;
     my %txn_commodities;
     foreach my $l (@txn) {
 	my $line;
 	my ($depth, $l) = strip_indentation($l);
-	if ($l =~ /^$comment_RE/) {
-	    $line = create_comment $depth, $+{comment}, $header;
-	    if (!$total_postings) {
+	if ($l =~ /^;(.*)/) {
+	    $line = create_comment $depth, $1, $header;
+	    if (!@postings) {
 		my ($comment, $metadata) = parse_comment $line, $year, $header;
 		push @header_comments, @{$metadata};
 		push @header_comments, $comment if $comment;
 		next;
 	    }
-	} elsif ($l =~ /^$posting_RE/) {
+	} elsif (length $l) {
 	    $line = parse_posting $depth, $l, $header;
-	    $total_postings++;
+	    push @postings, $line;
 	    if (defined $line->[AMOUNT]) {
 		$postings_with_amount++ ;
 		if (defined $line->[AMOUNT]->[CURRENCY]) {
@@ -2095,14 +2094,9 @@ sub process_txn($$@) {
 		    $postings_with_amount_and_commodity++;
 		}
 	    }
-	} elsif ($l =~ /^\h*$/) {  # whitespace or blank line
-	    # This isn't really part of the transaction, but read_stanza
-	    # reads empty lines with trailing whitespace as part of the
-	    # transactions.  It's easy to change this, but this leads to
-	    # a performance slowdown, so it's not worth it.
-	    $line->[TYPE] = BLANK;
 	} else {
-	    die "Cannot handle line: $l";
+	    # read_stanza includes blank lines with trailing whitespace.
+	    $line->[TYPE] = BLANK;
 	}
 	$line->[DEPTH] = $depth;
 	push @txn_parsed, $line;
@@ -2116,8 +2110,6 @@ sub process_txn($$@) {
 	push @header_data, create_metadata 1, $config->{code_tag}, $code, 0;
     }
     push @header_data, @header_comments;
-
-    my @postings = grep { $_->[TYPE] == POSTING } @txn_parsed;
 
     # Deal with commodity-less amounts.  There are two cases:
     # 1) If we didn't see any commodities at all, set a commodity using
@@ -2146,6 +2138,7 @@ sub process_txn($$@) {
 	}
     }
 
+    my $total_postings = scalar @postings;
     my $skipped_posting = 0;
     my @txn_out;
     my @assertions;
@@ -2416,18 +2409,10 @@ sub process_txn($$@) {
 sub read_stanza($) {
     my ($input_ref) = @_;
 
-    my @stanza = ();
-
-    # Check if input is empty
-    if (!@{$input_ref}) {
-	return @stanza;
+    my @stanza;
+    while (@$input_ref && $input_ref->[0] =~ /^\h/) {
+	push @stanza, shift @$input_ref;
     }
-
-    my $l;
-    do {
-	$l = @{$input_ref}[0];
-	push @stanza, shift @{$input_ref} if $l =~ /^\h/;
-    } while ($l =~ /^\h/ && @{$input_ref});
     return @stanza;
 }
 
@@ -2573,6 +2558,11 @@ while (@input) {
 	die "Unterminated $config->{keep_marker} block (expected end marker)\n" unless defined $l;
     } elsif ($config->{keep_marker} && $l =~ /^$comment_top_level_RE\s*;\s*:?$config->{keep_marker}/) {
 	print_line $depth, $+{comment};
+    } elsif ($l =~ /^[0-9]/) {
+	$out = \@output;
+	process_txn $year, $l, read_stanza \@input;
+    } elsif ($l =~ /^\h*$/) {
+	print_line 0, "";
     } elsif ($l =~ /^[!@]?include\s+(?<filename>.*)/) {  # include
 	my $filename = $+{filename};
 	$filename =~ s/\A(["'])(.*)\1\h*\z/$2/;
@@ -2859,12 +2849,6 @@ while (@input) {
 	print_warning_once "Unsupported directive `$1` skipped";
 	# Not supported in beancount
 	print_comment_top_level $depth, $l;
-    } elsif ($l =~ /^[0-9]/) {
-	$out = \@output;
-	@stanza = read_stanza \@input;
-	process_txn $year, $l, @stanza;
-    } elsif ($l =~ /^\h*$/) {
-	print_line 0, "";
     } elsif ($l =~ /^--/) {  # ledger option
 	next;
     } else {

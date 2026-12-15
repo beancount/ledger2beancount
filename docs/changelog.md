@@ -38,6 +38,7 @@
     * Speed up conversion of dates
     * Balance assertion and sub-account lookup
     * Compile payee rules once
+    * Handle transactions and blank lines before less common directives
 * Improve test suite compatibility with upcoming ledger 3.5
 * Drop requirement on `Date::Calc`
 

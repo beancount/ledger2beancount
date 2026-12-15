@@ -9,6 +9,9 @@
   Assets:Test                        10.00 EUR
   Equity:Opening-Balance            -10.00 EUR
 ; comment
+2018-03-24 * "A space and a tab before the amount"
+  Assets:Test 	10.00 EUR
+  Equity:Opening-Balance
 2018-03-24 * "Test 2"
   Assets:Test
   Equity:Opening-Balance            -10.00 EUR
