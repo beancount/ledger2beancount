@@ -2,7 +2,7 @@
 # From Linux base image
 #   Update system
 #   Install git
-FROM ubuntu:18.04 as step1
+FROM ubuntu:26.04 as step1
 RUN apt-get update -y \
   && apt-get install --yes git
 
@@ -12,7 +12,6 @@ RUN apt-get update -y \
 FROM step1 as step2-a
 RUN apt-get install --yes \
   build-essential \
-  gcc-multilib \
   apt-utils \
   perl \
   expat \
